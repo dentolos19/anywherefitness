@@ -1,1 +1,5 @@
 # Findings checked by hand and confirmed not to be secrets.
+# The public "Continue as Guest" login of the 2023 PocketBase app, sent from the browser by design. That backend and its Guest account no longer exist.
+f81ba77bb395418285797502f3f3ec5c08d006ae:src/components/authentication-form.tsx:generic-api-key:36
+f3f17b8959aa7c2f91dcd881c3f579e97ba98e96:src/components/authentication-form.tsx:generic-api-key:44
+a621854bfbac8096709b0bdd3ba69097e0bc52bc:src/components/authentication-form.tsx:generic-api-key:55
