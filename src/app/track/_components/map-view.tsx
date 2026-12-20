@@ -3,8 +3,8 @@
 import { Alert, Box } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 
-const accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 const center: [number, number] = [103.849472, 1.3791139];
+const style = "https://tiles.openfreemap.org/styles/liberty";
 
 export default function MapView() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -12,29 +12,32 @@ export default function MapView() {
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!accessToken || !container) return;
+    if (!container) return;
 
     let active = true;
-    let map: import("mapbox-gl").Map | undefined;
+    let map: import("maplibre-gl").Map | undefined;
 
     const load = async () => {
       try {
-        const mapboxgl = (await import("mapbox-gl")).default;
+        const [maplibre, worker] = await Promise.all([
+          import("maplibre-gl"),
+          import("maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"),
+        ]);
         if (!active) return;
 
-        mapboxgl.accessToken = accessToken;
-        map = new mapboxgl.Map({
+        maplibre.setWorkerUrl(worker.default);
+        map = new maplibre.Map({
           center,
           container,
-          style: "mapbox://styles/mapbox/streets-v12",
+          style,
           zoom: 16,
         });
-        map.addControl(new mapboxgl.NavigationControl(), "top-right");
+        map.addControl(new maplibre.NavigationControl(), "top-right");
         map.on("error", (event) => {
           if (active) setError(event.error.message || "Unable to load the map.");
         });
       } catch (loadError) {
-        console.error("Unable to initialize Mapbox.", loadError);
+        console.error("Unable to initialize MapLibre.", loadError);
         if (active) setError("Unable to load the map.");
       }
     };
@@ -46,9 +49,6 @@ export default function MapView() {
     };
   }, []);
 
-  if (!accessToken) {
-    return <Alert severity="warning">Set NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN to display the map.</Alert>;
-  }
   return (
     <Box sx={{ height: "100%", position: "relative", width: "100%" }}>
       <Box ref={containerRef} sx={{ height: "100%", width: "100%" }} />

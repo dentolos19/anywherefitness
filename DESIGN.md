@@ -4,7 +4,7 @@
 
 - The UI uses MUI (`@mui/material`) with `@mui/icons-material` for icons.
 - [`src/components/app-provider.tsx`](src/components/app-provider.tsx) wraps the app in the MUI App Router cache provider with CSS layers enabled, the theme provider, and `CssBaseline`.
-- Maps use Mapbox GL in [`src/app/track/_components/map-view.tsx`](src/app/track/_components/map-view.tsx) with the `streets-v12` style.
+- Maps use MapLibre GL in [`src/app/track/_components/map-view.tsx`](src/app/track/_components/map-view.tsx) with the OpenFreeMap `liberty` style.
 
 ## Styling
 

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import AppProvider from "#/components/app-provider";
 
-import "mapbox-gl/dist/mapbox-gl.css";
+import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
