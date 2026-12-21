@@ -14,6 +14,9 @@ install:
 start:
     bun x alchemy dev
 
+generate *args:
+    bun scripts/generate.ts {{ args }}
+
 check:
     bun lint --fix && bun fmt && bun check --no-script
 

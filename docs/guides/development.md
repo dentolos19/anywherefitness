@@ -10,7 +10,7 @@ This guide covers what goes beyond the [README Setup](../../README.md#setup): th
 
 ## Database
 
-- Define tables in [`src/lib/database/schema.ts`](../../src/lib/database/schema.ts), then run `bun run db:generate --name <change>`. drizzle-kit keeps its journal and snapshots in `drizzle/meta`, and [`scripts/generate.ts`](../../scripts/generate.ts) moves the new SQL file into `migrations/`, which Alchemy applies on the next `just start` or `just deploy`. Never edit or rename a migration that has been deployed. See [ADR 0003](../decisions/0003-alchemy.md#migrations).
+- Define tables in [`src/lib/database/schema.ts`](../../src/lib/database/schema.ts), then run `just generate --name <change>`. drizzle-kit keeps its journal and snapshots in `drizzle/meta`, and [`scripts/generate.ts`](../../scripts/generate.ts) moves the new SQL file into `migrations/`, which Alchemy applies on the next `just start` or `just deploy`. Never edit or rename a migration that has been deployed. See [ADR 0003](../decisions/0003-alchemy.md#migrations).
 - [`src/lib/database/server.ts`](../../src/lib/database/server.ts) returns a Drizzle client for `env.DATABASE` and the `env.BUCKET` bucket that stores uploads.
 
 ## Bindings

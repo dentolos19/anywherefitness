@@ -5,9 +5,6 @@
   "imports": {
     "#/*": "./src/*"
   },
-  "scripts": {
-    "db:generate": "bun scripts/generate.ts"
-  },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
