@@ -5,5 +5,8 @@ export async function limitRequest(request: Request) {
   const key = request.headers.get("cf-connecting-ip") ?? "unknown";
   const { success } = await getRateLimit().limit({ key });
   if (success) return null;
-  return Response.json({ error: "Too many attempts. Try again in a minute." }, { headers: { "Retry-After": "60" }, status: 429 });
+  return Response.json(
+    { error: "Too many attempts. Try again in a minute." },
+    { headers: { "Retry-After": "60" }, status: 429 },
+  );
 }
