@@ -3,9 +3,13 @@ import { eq } from "drizzle-orm";
 import { createSession, verifyPassword } from "#/lib/database/auth";
 import { user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
+import { limitRequest } from "#/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
+    const limited = await limitRequest(request);
+    if (limited) return limited;
+
     const data = (await request.json()) as { password?: unknown; username?: unknown };
     if (typeof data.password !== "string" || typeof data.username !== "string") {
       return Response.json({ error: "A username and password are required." }, { status: 400 });

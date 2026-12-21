@@ -1,5 +1,6 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Alchemy from "alchemy";
+import * as RemovalPolicy from "alchemy/RemovalPolicy";
 import * as Secrets from "alchemy/Secrets";
 import { Stack } from "alchemy/Stack";
 import { passphraseEncryption } from "alchemy/State/PassphraseEncryption";
@@ -23,11 +24,19 @@ const names = Effect.gen(function* () {
   return (resource?: string) => `${workerName}${resource ? `-${resource}` : ""}${suffix}`;
 });
 
+/** Production holds real data, so Alchemy refuses a plan that would replace or delete its resources. */
+const protectProduction = Effect.gen(function* () {
+  const { stage } = yield* Stack;
+  return stage === productionStage;
+});
+
 export const Database = Effect.gen(function* () {
   const name = yield* names;
   // A flat directory of SQL files, keyed by file name like the `d1_migrations` rows the `cf` CLI wrote, so the first
   // deploy copies that history instead of applying anything. See decision 0003.
-  return yield* Cloudflare.D1.Database("Database", { name: name(), migrations: "./migrations" });
+  return yield* Cloudflare.D1.Database("Database", { name: name(), migrations: "./migrations" }).pipe(
+    RemovalPolicy.protect(protectProduction),
+  );
 });
 
 export const Bucket = Effect.gen(function* () {
@@ -42,10 +51,10 @@ export const Bucket = Effect.gen(function* () {
         abortMultipartUploadsTransition: { condition: { type: "Age", maxAge: 7 * 24 * 60 * 60 } },
       },
     ],
-  });
+  }).pipe(RemovalPolicy.protect(protectProduction));
 });
 
-export const App = Cloudflare.Website.Vinext(
+const app = Cloudflare.Website.Vinext(
   "App",
   Effect.gen(function* () {
     const { stage } = yield* Stack;
@@ -53,7 +62,7 @@ export const App = Cloudflare.Website.Vinext(
     const production = stage === productionStage;
     return {
       // A new Worker that replaces the `anywherefitness` Worker deployed before Alchemy. Keep this name unused by any
-      // other live Worker, since the stack's adopt policy would take it over. See decision 0003.
+      // other live Worker, since Alchemy would conflict with it. See decision 0003.
       name: name("app"),
       main: "./src/server.ts",
       // `Website.Vinext` adds `nodejs_compat`.
@@ -63,6 +72,7 @@ export const App = Cloudflare.Website.Vinext(
       workersDev: !production,
       dev: { port: 3000 },
       observability: {
+        enabled: true,
         logs: { enabled: true, invocationLogs: true },
         traces: { enabled: true },
         issues: { enabled: true },
@@ -70,12 +80,21 @@ export const App = Cloudflare.Website.Vinext(
       env: {
         DATABASE: yield* Database,
         BUCKET: yield* Bucket,
+        // Throttles login and register per client IP before they hash a password. The namespace is unique per
+        // account, so production and the other stages count separately.
+        AUTH_LIMIT: Cloudflare.RateLimit("AUTH_LIMIT", {
+          namespaceId: production ? 1300 : 1301,
+          simple: { limit: 10, period: 60 },
+        }),
       },
     };
   }),
 );
 
-export type AppEnv = Cloudflare.InferEnv<typeof App>;
+// The Worker also holds the Durable Object data and the Vinext cache namespace declared inside it.
+export const App = app.pipe(RemovalPolicy.protect(protectProduction));
+
+export type AppEnv = Cloudflare.InferEnv<typeof app>;
 
 export default Alchemy.Stack(
   "AnywhereFitness",
@@ -94,11 +113,7 @@ export default Alchemy.Stack(
           ),
   },
   Effect.gen(function* () {
-    const app = yield* App;
-    return { url: app.url };
-  }).pipe(
-    // Takes over the `anywherefitness` D1 database and R2 bucket deployed before Alchemy, keeping their data, instead
-    // of failing on the conflict. The App's name matches no live Worker, so it is always created.
-    Alchemy.AdoptPolicy.adopt(true),
-  ),
+    const site = yield* App;
+    return { url: site.url };
+  }),
 );

@@ -5,6 +5,7 @@
 | Command                           | Action                                                               |
 | --------------------------------- | -------------------------------------------------------------------- |
 | `just plan`                       | Preview the changes `just deploy` would make, with the same options. |
+| `just drift`                      | Check the `production` stage for drift, without repairing it.        |
 | `just deploy`                     | Deploy the `production` stage.                                       |
 | `just environment=staging deploy` | Deploy a separate `staging` stage.                                   |
 | `just environment=<name> destroy` | Delete every resource of a stage. Without `environment`, it refuses. |
@@ -20,7 +21,7 @@
 | R2 Bucket   | `anywherefitness`            | `anywherefitness-staging`       |
 | Domain      | `anywherefitness.dennise.me` | The stage's `workers.dev` URL   |
 
-The `production` stage adopts the database and bucket deployed before Alchemy under these names, keeping their data. The App is a new Worker, `anywherefitness-app`, which replaces the `anywherefitness` Worker that the `cf` CLI deployed; never give it the name of a live Worker, since the stack would adopt it.
+The `production` stage adopts the database and bucket deployed before Alchemy under these names, keeping their data. The App is a new Worker, `anywherefitness-app`, which replaces the `anywherefitness` Worker that the `cf` CLI deployed; never give it the name of a live Worker, since Alchemy would conflict with it.
 
 Deployed stages keep their state in Cloudflare, in the `anywherefitness-state` Worker, so CI and every machine with the Cloudflare credentials share it. State is encrypted with `ALCHEMY_PASSWORD`; keep it in a password manager, since losing it loses access to the state. The deployment token needs access to Workers Scripts, Workers KV, D1, R2, and the `dennise.me` zone's Workers routes and custom domains.
 
@@ -30,7 +31,19 @@ The app has no secrets, so the stack reads only the process environment. Supply 
 
 ## Automatic Deployment
 
-A push to `main` runs the [Alchemy Deployment workflow](../../.github/workflows/deploy.yml) after the [Quality Gate](../../.github/workflows/test.yml) passes. It uses the GitHub `Production` environment, sets the deployment credentials from repository secrets, and runs `just deploy --yes`, since a push to `main` approves the plan printed in the log. A manual run deploys the selected branch.
+A push to `main` runs the [Alchemy Deployment workflow](../../.github/workflows/deploy.yml) after the [Quality Gate](../../.github/workflows/test.yml) passes. It uses the GitHub `Production` environment, sets the deployment credentials from repository secrets, and runs `just deploy --yes`, since a push to `main` approves the plan printed in the log. A manual run deploys the selected branch. A second push queues behind a running deploy instead of cancelling it.
+
+## Drift
+
+The [Alchemy Drift Check workflow](../../.github/workflows/drift.yml) runs `just drift` every Monday at 01:00 UTC, and on demand. It compares the `production` stage's state with Cloudflare and never repairs: exit code 2 means drift, which fails the job and emails the owner. Review it with `just drift`, then fix it with `just deploy` or `bun x alchemy drift --stage production --repair`.
+
+## Protection
+
+On the `production` stage, the D1 database, R2 bucket, and Worker use `RemovalPolicy.protect`, so a plan that would replace or delete them fails before anything is applied. To do it on purpose, deploy without `protect` first. See [ADR 0004](../decisions/0004-harden-alchemy-stack.md).
+
+## Rate Limit
+
+Login and register share the `AUTH_LIMIT` binding: 10 attempts per minute per client IP, checked before the password hash, answered with 429. Production uses namespace `1300` and other stages `1301`.
 
 ## Data
 

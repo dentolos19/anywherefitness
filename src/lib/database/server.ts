@@ -10,3 +10,7 @@ export function getDatabase() {
 export function getBucket() {
   return env.BUCKET;
 }
+
+export function getRateLimit() {
+  return env.AUTH_LIMIT;
+}

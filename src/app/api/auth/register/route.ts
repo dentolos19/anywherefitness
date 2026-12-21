@@ -1,9 +1,13 @@
 import { createSession, hashPassword } from "#/lib/database/auth";
 import { profile, user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
+import { limitRequest } from "#/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
+    const limited = await limitRequest(request);
+    if (limited) return limited;
+
     const data = (await request.json()) as Record<string, unknown>;
     const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
     const name = typeof data.name === "string" ? data.name.trim() : "";
