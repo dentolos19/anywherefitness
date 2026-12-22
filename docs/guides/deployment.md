@@ -35,7 +35,7 @@ A push to `main` runs the [Alchemy Deployment workflow](../../.github/workflows/
 
 ## Drift
 
-The [Alchemy Drift Check workflow](../../.github/workflows/drift.yml) runs `just drift` every Friday at 16:00 UTC (Saturday 00:00 Singapore time), and on demand. It compares the `production` stage's state with Cloudflare and never repairs: exit code 2 means drift, which fails the job and emails the owner. Review it with `just drift`, then fix it with `just deploy` or `bun x alchemy drift --stage production --repair`.
+The [Alchemy Drift Check workflow](../../.github/workflows/drift.yml) runs `just drift` every Saturday at 00:00 UTC, and on demand. It compares the `production` stage's state with Cloudflare and never repairs: exit code 2 means drift, which fails the job and emails the owner. Review it with `just drift`, then fix it with `just deploy` or `bun x alchemy drift --stage production --repair`.
 
 ## Protection
 
