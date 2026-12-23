@@ -6,40 +6,37 @@
     "#/*": "./src/*"
   },
   "dependencies": {
-    "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@fontsource-variable/roboto": "^5.3.1",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
-    "@mui/material-nextjs": "^9.6.0",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-start": "^1.169.7",
     "drizzle-orm": "^0.45.4",
     "maplibre-gl": "^6.23.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-server-dom-webpack": "^19.3.1",
-    "vinext": "^1.4.7"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.88",
     "@alchemy.run/frontend-frameworks": "2.0.0-beta.88",
     "@cloudflare/workers-types": "^5.20261201.1",
     "@effect/platform-bun": "~4.2.0",
-    "@tailwindcss/postcss": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/router-cli": "^1.168.0",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "@vitejs/plugin-rsc": "^0.5.39",
     "alchemy": "2.0.0-beta.88",
     "drizzle-kit": "^0.31.11",
     "effect": "~4.2.0",
-    "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.0"
   },
   "overrides": {
-    "esbuild": "0.28.2",
-    "fflate": "0.8.3"
+    "esbuild": "0.28.2"
   }
 }

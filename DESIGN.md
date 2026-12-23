@@ -3,19 +3,19 @@
 ## Framework
 
 - The UI uses MUI (`@mui/material`) with `@mui/icons-material` for icons.
-- [`src/components/app-provider.tsx`](src/components/app-provider.tsx) wraps the app in the MUI App Router cache provider with CSS layers enabled, the theme provider, and `CssBaseline`.
-- Maps use MapLibre GL in [`src/app/track/_components/map-view.tsx`](src/app/track/_components/map-view.tsx) with the OpenFreeMap `liberty` style.
+- [`src/components/app-provider.tsx`](src/components/app-provider.tsx) wraps the app in the MUI style provider with CSS layers enabled, the theme provider, and `CssBaseline`.
+- Maps use MapLibre GL in [`src/components/map-view.tsx`](src/components/map-view.tsx) with the OpenFreeMap `liberty` style.
 
 ## Styling
 
 - Style components with the MUI `sx` prop and component props.
-- [`src/app/globals.css`](src/app/globals.css) imports Tailwind CSS theme, preflight, and utility layers, but components do not use Tailwind classes.
+- [`src/styles.css`](src/styles.css) imports Tailwind CSS theme, preflight, and utility layers below the `mui` layer, but components do not use Tailwind classes.
 - The global stylesheet sizes `body` to the dynamic viewport and hides page overflow, so scrolling happens inside the app shell.
 
 ## Tokens
 
 - [`src/theme.ts`](src/theme.ts) defines a dark MUI palette with default MUI colors and radius.
-- Typography uses Roboto at weights 300, 400, 500, and 700, loaded with `next/font/google`.
+- Typography uses Roboto, self-hosted from `@fontsource-variable/roboto`.
 
 ## Layout
 
@@ -28,5 +28,5 @@
 ## Components
 
 - Put modal forms in `src/dialogs/` as MUI `Dialog` components that report results through an `onClose(value)` callback, with `undefined` for cancel.
-- Put shared views in `src/components/` and route-only components in a `_components/` folder next to the route.
+- Put views and shared components in `src/components/`.
 - Static images live in `public/assets/`.

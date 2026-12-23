@@ -1,5 +1,7 @@
 import { expect, mock, test } from "bun:test";
 
+import { loadHandlers } from "./server-route";
+
 const currentUser = { id: "user", name: "User", username: "user", avatar: "", email: "private@example.com" };
 const row = {
   author: currentUser.id,
@@ -45,18 +47,19 @@ mock.module("#/lib/database/assets", () => ({
   }),
 }));
 
-const posts = await import("../src/app/api/posts/route");
-const advertisements = await import("../src/app/api/advertisements/route");
-const files = await import("../src/app/api/files/[...key]/route");
+const posts = await loadHandlers("api/posts/index");
+const advertisements = await loadHandlers("api/advertisements/index");
+const files = await loadHandlers("api/files/$");
 
 test("post and advertisement responses exclude author email", async () => {
   const form = new FormData();
   form.set("message", "Hello");
   const responses = await Promise.all([
-    posts.GET(new Request("https://example.com/api/posts")),
-    posts.POST(new Request("https://example.com/api/posts", { method: "POST", body: form })),
-    advertisements.GET(new Request("https://example.com/api/advertisements")),
-    advertisements.POST(
+    posts("GET", new Request("https://example.com/api/posts")),
+    posts("POST", new Request("https://example.com/api/posts", { method: "POST", body: form })),
+    advertisements("GET", new Request("https://example.com/api/advertisements")),
+    advertisements(
+      "POST",
       new Request("https://example.com/api/advertisements", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -71,7 +74,7 @@ test("post and advertisement responses exclude author email", async () => {
 });
 
 test("uploaded files cannot execute as same-origin documents", async () => {
-  const response = await files.GET(new Request("https://example.com/api/files/test"), { params: { key: ["test"] } });
+  const response = await files("GET", new Request("https://example.com/api/files/test"), { _splat: "test" });
   expect(response.status).toBe(200);
   expect(response.headers.get("Content-Type")).toBe("image/svg+xml");
   expect(response.headers.get("Content-Security-Policy")).toBe("sandbox");

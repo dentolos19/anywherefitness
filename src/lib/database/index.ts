@@ -1,6 +1,4 @@
-"use client";
-
-import { Goal, Workout } from "#/lib/types";
+import { type Goal, type Workout } from "#/lib/types";
 
 export type User = {
   avatar: string;

@@ -1,6 +1,5 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Alchemy from "alchemy";
-import * as RemovalPolicy from "alchemy/RemovalPolicy";
 import * as Secrets from "alchemy/Secrets";
 import { Stack } from "alchemy/Stack";
 import { passphraseEncryption } from "alchemy/State/PassphraseEncryption";
@@ -24,20 +23,15 @@ const names = Effect.gen(function* () {
   return (resource?: string) => `${workerName}${resource ? `-${resource}` : ""}${suffix}`;
 });
 
-/** Production holds real data, so Alchemy refuses a plan that would replace or delete its resources. */
-const protectProduction = Effect.gen(function* () {
-  const { stage } = yield* Stack;
-  return stage === productionStage;
-});
+/** Production holds real data, so Alchemy refuses a plan that would replace or delete its resources. See decision 0004. */
+const protectProduction = Alchemy.RemovalPolicy.protect(Effect.map(Stack, ({ stage }) => stage === productionStage));
 
 export const Database = Effect.gen(function* () {
   const name = yield* names;
   // A flat directory of SQL files, keyed by file name like the `d1_migrations` rows the `cf` CLI wrote, so the first
   // deploy copies that history instead of applying anything. See decision 0003.
-  return yield* Cloudflare.D1.Database("Database", { name: name(), migrations: "./migrations" }).pipe(
-    RemovalPolicy.protect(protectProduction),
-  );
-});
+  return yield* Cloudflare.D1.Database("Database", { name: name(), migrations: "./migrations" });
+}).pipe(protectProduction);
 
 export const Bucket = Effect.gen(function* () {
   const name = yield* names;
@@ -51,10 +45,10 @@ export const Bucket = Effect.gen(function* () {
         abortMultipartUploadsTransition: { condition: { type: "Age", maxAge: 7 * 24 * 60 * 60 } },
       },
     ],
-  }).pipe(RemovalPolicy.protect(protectProduction));
-});
+  });
+}).pipe(protectProduction);
 
-const app = Cloudflare.Website.Vinext(
+export const App = Cloudflare.Website.Vite(
   "App",
   Effect.gen(function* () {
     const { stage } = yield* Stack;
@@ -65,8 +59,7 @@ const app = Cloudflare.Website.Vinext(
       // other live Worker, since Alchemy would conflict with it. See decision 0003.
       name: name("app"),
       main: "./src/server.ts",
-      // `Website.Vinext` adds `nodejs_compat`.
-      compatibility: { date: "2026-10-01" },
+      compatibility: { date: "2026-10-01", flags: ["nodejs_compat"] },
       // Production is served only on its custom domain; other stages use their workers.dev URL.
       domain: production ? domain : undefined,
       workersDev: !production,
@@ -91,10 +84,7 @@ const app = Cloudflare.Website.Vinext(
   }),
 );
 
-// The Worker also holds the Durable Object data and the Vinext cache namespace declared inside it.
-export const App = app.pipe(RemovalPolicy.protect(protectProduction));
-
-export type AppEnv = Cloudflare.InferEnv<typeof app>;
+export type AppEnv = Cloudflare.InferEnv<typeof App>;
 
 export default Alchemy.Stack(
   "AnywhereFitness",
@@ -113,7 +103,11 @@ export default Alchemy.Stack(
           ),
   },
   Effect.gen(function* () {
-    const site = yield* App;
-    return { url: site.url };
+    // The KV namespace that `Website.Vinext` created for its cache. Production's state still protects it, so a plan that
+    // drops it fails. Declared here without `protect`, the first deploy releases it; then delete this line, and the next
+    // deploy deletes the empty namespace. See decision 0005.
+    yield* Cloudflare.KV.Namespace("AppIsrCache");
+    const app = yield* App.pipe(protectProduction);
+    return { url: app.url };
   }),
 );

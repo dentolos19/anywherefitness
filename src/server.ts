@@ -1,3 +1,9 @@
-import handler from "vinext/server/fetch-handler";
+import server from "@tanstack/react-start/server-entry";
 
-export default handler;
+import { preflight, withoutStorage } from "#/lib/http.server";
+
+export default {
+  ...server,
+  fetch: async (...args: Parameters<typeof server.fetch>) =>
+    withoutStorage(preflight(args[0]) ?? (await server.fetch(...args))),
+};

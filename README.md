@@ -4,7 +4,7 @@
 
 Anywhere Fitness is a health and fitness community app for people who want to share their fitness journey, plan gym workouts, and set personal goals. It was built for the Code Overflow 2023 hackathon, where it placed third.
 
-It runs the Next.js App Router code on Vinext with MUI, deployed with Alchemy as a Cloudflare Worker backed by D1 and R2.
+It is built with TanStack Start and MUI, and deployed with Alchemy as a Cloudflare Worker backed by D1 and R2.
 
 ## Features
 
@@ -17,7 +17,7 @@ It runs the Next.js App Router code on Vinext with MUI, deployed with Alchemy as
 
 ## Tech Stack
 
-- [Vinext](https://github.com/cloudflare/vinext) for running the Next.js App Router on Vite.
+- [TanStack Start](https://tanstack.com/start) for routing, server rendering, and API routes.
 - [React](https://react.dev) and [MUI](https://mui.com/material-ui) for the user interface.
 - [MapLibre GL JS](https://maplibre.org) and [OpenFreeMap](https://openfreemap.org) for the activity map.
 - [Drizzle ORM](https://orm.drizzle.team) for the database schema, queries, and migrations.

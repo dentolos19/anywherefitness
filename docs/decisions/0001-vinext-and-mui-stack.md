@@ -1,6 +1,6 @@
 # 0001. Vinext and MUI Stack
 
-- Status: Accepted
+- Status: Superseded by 0005
 - Date: 2026-11-28
 
 ## Context

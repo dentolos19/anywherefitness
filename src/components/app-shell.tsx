@@ -1,5 +1,3 @@
-"use client";
-
 import {
   AccountCircle,
   ChevronLeft,
@@ -27,12 +25,12 @@ import {
   Tooltip,
 } from "@mui/material";
 import { unstable_useEnhancedEffect as useEnhancedEffect } from "@mui/material/utils";
-import { useRouter } from "next/navigation";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import React, { useState } from "react";
 
 import { useApp } from "#/components/app-context";
 import AuthenticationView from "#/components/authentication-view";
-import LoadingView from "#/components/loading-view";
+import Loading from "#/components/loading";
 import { getUser } from "#/lib/database";
 
 const navigations = [
@@ -54,6 +52,7 @@ const navigations = [
 ];
 
 export default function AppShell(props: { children?: React.ReactNode }) {
+  const navigate = useNavigate();
   const router = useRouter();
 
   const { user, setUser } = useApp();
@@ -90,24 +89,24 @@ export default function AppShell(props: { children?: React.ReactNode }) {
             </Box>
           </Box>
           <Box sx={{ display: { xs: "block", sm: "none" } }}>
-            <IconButton onClick={() => router.back()}>
+            <IconButton onClick={() => router.history.back()}>
               <ChevronLeft />
             </IconButton>
           </Box>
           <Box sx={{ flexGrow: 1 }} />
           <Box>
             <Tooltip title={"Notifications"}>
-              <IconButton onClick={() => router.push("/notifications")}>
+              <IconButton onClick={() => navigate({ to: "/notifications" })}>
                 <Notifications />
               </IconButton>
             </Tooltip>
             <Tooltip title={"Profile"}>
-              <IconButton onClick={() => router.push("/profile")}>
+              <IconButton onClick={() => navigate({ to: "/profile" })}>
                 <AccountCircle />
               </IconButton>
             </Tooltip>
             <Tooltip title={"About"}>
-              <IconButton onClick={() => router.push("/about")}>
+              <IconButton onClick={() => navigate({ to: "/about" })}>
                 <Info />
               </IconButton>
             </Tooltip>
@@ -131,7 +130,7 @@ export default function AppShell(props: { children?: React.ReactNode }) {
               >
                 <ListItemButton
                   onClick={() => {
-                    router.push(navigation.url);
+                    navigate({ to: navigation.url });
                     setOpen(false);
                   }}
                 >
@@ -157,7 +156,7 @@ export default function AppShell(props: { children?: React.ReactNode }) {
             key={index}
             label={navigation.label}
             icon={navigation.icon}
-            onClick={() => router.push(navigation.url)}
+            onClick={() => navigate({ to: navigation.url })}
           />
         ))}
       </BottomNavigation>
@@ -170,7 +169,7 @@ export default function AppShell(props: { children?: React.ReactNode }) {
       >
         <Toolbar />
         <Box sx={{ flex: "1", overflow: "hidden auto" }}>
-          {loading ? <LoadingView /> : user ? props.children : <AuthenticationView />}
+          {loading ? <Loading /> : user ? props.children : <AuthenticationView />}
         </Box>
         <BottomNavigation sx={{ display: { xs: "flex", sm: "none" } }} />
       </Box>

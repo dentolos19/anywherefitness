@@ -1,8 +1,8 @@
 import { Box, Button, Container, Paper, Stack, TextField } from "@mui/material";
-import { FormEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
 
 import { useApp } from "#/components/app-context";
-import LoadingView from "#/components/loading-view";
+import Loading from "#/components/loading";
 import { loginUser, registerUser } from "#/lib/database";
 
 export default function AuthenticationView() {
@@ -15,7 +15,7 @@ export default function AuthenticationView() {
   const [password, setPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
 
-  if (loading) return <LoadingView />;
+  if (loading) return <Loading />;
 
   const handleLogin = (event: FormEvent) => {
     event.preventDefault();

@@ -1,6 +1,6 @@
 # Deployment
 
-[Alchemy](https://alchemy.run) deploys every Cloudflare resource from [`alchemy.run.ts`](../../alchemy.run.ts): the `anywherefitness-app` Worker on `anywherefitness.dennise.me`, built from the Vinext app by `Website.Vinext`, its `VINEXT_KV_CACHE` namespace, the D1 database, and the R2 bucket. It builds the app, applies the migrations in `migrations/` to D1, and creates or updates everything in one step. See [ADR 0003](../decisions/0003-alchemy.md).
+[Alchemy](https://alchemy.run) deploys every Cloudflare resource from [`alchemy.run.ts`](../../alchemy.run.ts): the `anywherefitness-app` Worker on `anywherefitness.dennise.me`, built from the TanStack Start app by `Website.Vite`, the D1 database, and the R2 bucket. It builds the app, applies the migrations in `migrations/` to D1, and creates or updates everything in one step. See [ADR 0003](../decisions/0003-alchemy.md).
 
 | Command                           | Action                                                               |
 | --------------------------------- | -------------------------------------------------------------------- |
@@ -40,6 +40,8 @@ The [Alchemy Drift Check workflow](../../.github/workflows/drift.yml) runs `just
 ## Protection
 
 On the `production` stage, the D1 database, R2 bucket, and Worker use `RemovalPolicy.protect`, so a plan that would replace or delete them fails before anything is applied. To do it on purpose, deploy without `protect` first. See [ADR 0004](../decisions/0004-harden-alchemy-stack.md).
+
+The stack still declares the unused `AppIsrCache` KV namespace without `protect`. Once a deploy has released it, delete that line from `alchemy.run.ts` and deploy again to delete the namespace. See [ADR 0005](../decisions/0005-tanstack-start.md#kv-namespace).
 
 ## Rate Limit
 

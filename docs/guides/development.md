@@ -4,7 +4,7 @@ This guide covers what goes beyond the [README Setup](../../README.md#setup): th
 
 ## Local Stage
 
-- `just start` runs `alchemy dev` from [`alchemy.run.ts`](../../alchemy.run.ts) on port 3000. The Worker, its KV namespace, D1, and R2 run on this machine, and the stage's state stays in `.alchemy/`. Nothing is created in Cloudflare, and no credentials are needed.
+- `just start` runs `alchemy dev` from [`alchemy.run.ts`](../../alchemy.run.ts) on port 3000. The Worker, D1, and R2 run on this machine, and the stage's state stays in `.alchemy/`. Nothing is created in Cloudflare, and no credentials are needed.
 - The local stage is named after the user, such as `dev_dennise`. Pending migrations are applied when it starts.
 - Delete `.alchemy/` to start again with an empty database and bucket.
 
