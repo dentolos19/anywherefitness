@@ -8,6 +8,8 @@ type FormDialogProps = {
   title: string;
   description?: string;
   action: string;
+  /** Holds the submission while something it needs is still being made. */
+  busy?: boolean;
   children: ReactNode;
   maxWidth?: "sm" | "xs";
   onOpen: () => void;
@@ -70,7 +72,7 @@ export default function FormDialog(props: FormDialogProps) {
         <Button type={"button"} variant={"outlined"} onClick={handleClose} disabled={pending}>
           Cancel
         </Button>
-        <Button type={"submit"} variant={"contained"} loading={pending}>
+        <Button type={"submit"} variant={"contained"} loading={pending} disabled={props.busy}>
           {props.action}
         </Button>
       </DialogActions>

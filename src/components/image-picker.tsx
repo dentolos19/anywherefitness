@@ -7,6 +7,8 @@ type ImagePickerProps = {
   children: (open: () => void, preparing: boolean) => ReactNode;
   onError: (message: string) => void;
   onPick: (file: File) => void;
+  /** Lets a form wait, so it is not submitted without the photo. */
+  onPreparingChange?: (preparing: boolean) => void;
 };
 
 /** Picks an image and makes it ready to upload. */
@@ -21,12 +23,14 @@ export default function ImagePicker(props: ImagePickerProps) {
     if (!file) return;
 
     setPreparing(true);
+    props.onPreparingChange?.(true);
     try {
       props.onPick(await preparePhoto(file));
     } catch (error) {
       props.onError(error instanceof Error ? error.message : "This image could not be opened.");
     }
     setPreparing(false);
+    props.onPreparingChange?.(false);
   };
 
   return (

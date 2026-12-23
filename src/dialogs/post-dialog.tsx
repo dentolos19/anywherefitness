@@ -18,6 +18,7 @@ export default function PostDialog(props: PostDialogProps) {
   const [cover, setCover] = useState<File>();
   const [coverError, setCoverError] = useState("");
   const [coverUrl, setCoverUrl] = useState("");
+  const [preparing, setPreparing] = useState(false);
 
   useEffect(() => {
     if (!cover) return;
@@ -46,6 +47,7 @@ export default function PostDialog(props: PostDialogProps) {
       title={"New Post"}
       description={"Everyone with an account can see your post. The location saved in a photo is removed."}
       action={"Post"}
+      busy={preparing}
       onOpen={handleOpen}
       onSubmit={() => props.onPost({ cover, message })}
       onClose={props.onClose}
@@ -82,7 +84,7 @@ export default function PostDialog(props: PostDialogProps) {
           </IconButton>
         </Box>
       )}
-      <ImagePicker onError={setCoverError} onPick={handlePick}>
+      <ImagePicker onError={setCoverError} onPick={handlePick} onPreparingChange={setPreparing}>
         {(open, preparing) => (
           <Button variant={"outlined"} startIcon={<AddPhotoAlternate />} loading={preparing} onClick={open}>
             {cover ? "Change Photo" : "Add Photo"}
