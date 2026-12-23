@@ -63,7 +63,7 @@ function Page() {
           <Fab
             aria-label={"Create An Advertisement"}
             color={"primary"}
-            sx={{ position: "fixed", bottom: { xs: 80, sm: 30 }, right: 30 }}
+            sx={{ position: "fixed", bottom: { xs: 108, sm: 58 }, right: 30 }}
             onClick={() => setOpen(true)}
           >
             <Add />

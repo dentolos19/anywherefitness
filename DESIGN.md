@@ -25,6 +25,7 @@
 - Pages render inside a `Container` with `Paper` sections, and floating actions use a fixed `Fab` or `SpeedDial` offset above the bottom navigation.
 - The shell shows the authentication view until a session is restored.
 - Every page has one `h1`. Use [`PageTitle`](src/components/page-title.tsx) where the design shows no heading.
+- Every page ends with a slim notice that the app is a concept, not for use in real situations. [`src/components/concept-notice.tsx`](src/components/concept-notice.tsx) stays fixed at the bottom of the screen, so anything pinned there or sized to the screen subtracts `--concept-notice-height`.
 
 ## Components
 

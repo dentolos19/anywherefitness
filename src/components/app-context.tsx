@@ -44,7 +44,7 @@ export default function AppContextProvider(props: { children: ReactNode }) {
         open={noticeOpen}
         autoHideDuration={5000}
         onClose={(_, reason) => reason !== "clickaway" && setNoticeOpen(false)}
-        sx={{ bottom: { xs: 72, sm: 24 } }}
+        sx={{ bottom: { xs: 100, sm: 52 } }}
       >
         <Alert severity={notice.severity} variant={"filled"} onClose={() => setNoticeOpen(false)}>
           {notice.message}

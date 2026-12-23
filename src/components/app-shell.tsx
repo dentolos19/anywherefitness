@@ -159,7 +159,7 @@ export default function AppShell(props: { children?: React.ReactNode }) {
           display: { xs: "flex", sm: "none" },
           width: "100vw",
           position: "fixed",
-          bottom: 0,
+          bottom: "var(--concept-notice-height)",
         }}
       >
         {navigations.map((navigation) => (

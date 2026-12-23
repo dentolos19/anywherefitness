@@ -6,13 +6,18 @@
 @import "@fontsource-variable/roboto";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
+/* The concept notice stays on screen, so the page leaves room for it. */
+:root {
+  --concept-notice-height: 1.75rem;
+}
+
 html {
   overflow: hidden;
 }
 
 body {
   width: 100dvw;
-  height: 100dvh;
+  height: calc(100dvh - var(--concept-notice-height));
 }
 
 img {

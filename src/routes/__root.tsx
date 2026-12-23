@@ -2,6 +2,7 @@ import latinFont from "@fontsource-variable/roboto/files/roboto-latin-wght-norma
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 
 import AppProvider from "#/components/app-provider";
+import ConceptNotice from "#/components/concept-notice";
 
 import appCss from "../styles.css?url";
 
@@ -33,6 +34,7 @@ export const Route = createRootRoute({
       </head>
       <body>
         <AppProvider>{children}</AppProvider>
+        <ConceptNotice />
         <Scripts />
       </body>
     </html>

@@ -79,7 +79,7 @@ function Page() {
         aria-label={"Edit Account"}
         component={Link}
         to={"/settings"}
-        sx={{ position: "fixed", bottom: { xs: 80, sm: 30 }, right: 30 }}
+        sx={{ position: "fixed", bottom: { xs: 108, sm: 58 }, right: 30 }}
       >
         <Edit />
       </Fab>

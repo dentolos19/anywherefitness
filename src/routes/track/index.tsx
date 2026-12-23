@@ -52,7 +52,7 @@ function Page() {
         <SpeedDial
           ariaLabel={"Track Actions"}
           icon={<Add />}
-          sx={{ position: "fixed", bottom: { xs: 124, sm: 30 }, left: 30 }}
+          sx={{ position: "fixed", bottom: { xs: 152, sm: 58 }, left: 30 }}
         >
           <SpeedDialAction
             icon={<MusicNote />}
