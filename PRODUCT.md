@@ -23,6 +23,6 @@ Anywhere Fitness encourages healthy living by combining a fitness community with
 ## Scope
 
 - Post and advertisement responses never expose author email addresses.
-- Music and heart rate monitor actions on the track page are not implemented.
+- Music and heart rate monitor actions on the track page, the rest timer, likes, comments, sharing, joining, editing a post or advertisement, and changing an email or password are not implemented. Their buttons say so.
 - Achievements, notifications, and profile statistics show static placeholder content.
 - Activity tracking does not record routes, distance, or time.

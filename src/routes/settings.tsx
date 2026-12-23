@@ -1,53 +1,50 @@
 import { Edit } from "@mui/icons-material";
 import { Avatar, Badge, Box, Button, Container, IconButton, Paper, Stack, TextField, Typography } from "@mui/material";
-import { unstable_useEnhancedEffect as useEnhancedEffect } from "@mui/material/utils";
 import { createFileRoute } from "@tanstack/react-router";
-import { type ChangeEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
 
 import { useApp } from "#/components/app-context";
+import ImagePicker from "#/components/image-picker";
 import { getFileUrl, logoutUser, updateUser } from "#/lib/database";
+import { TEXT_LIMITS } from "#/lib/limits";
 
 export const Route = createFileRoute("/settings")({ component: Page });
 
 function Page() {
-  const { user, setUser } = useApp();
+  const { notify, user, setUser } = useApp();
   const [name, setName] = useState(user?.name || "");
 
-  useEnhancedEffect(() => {
-    if (!user) return;
-    setName(user.name);
-  }, [user]);
+  const [pending, setPending] = useState<"avatar" | "name" | "sign-out">();
 
-  const handleUpload = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const run = async (kind: "avatar" | "name" | "sign-out", action: () => Promise<unknown>) => {
+    setPending(kind);
+    try {
+      await action();
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Something went wrong. Try again.", "error");
+    }
+    setPending(undefined);
+  };
+
+  const update = async (field: "avatar" | "name", value: File | string, message: string) => {
     const form = new FormData();
-    form.append("avatar", file);
-    updateUser(form)
-      .then((user) => {
-        setUser(user);
-        alert("Your avatar has been updated!");
-      })
-      .catch(() => alert("Unable to update your avatar."));
+    form.append(field, value);
+    setUser(await updateUser(form));
+    notify(message, "success");
   };
 
-  const handleUpdate = () => {
-    const form = new FormData();
-    form.append("name", name);
-    updateUser(form)
-      .then((user) => {
-        setUser(user);
-        alert("Your account has been updated!");
-      })
-      .catch(() => alert("Unable to update your account."));
+  const handleUpload = (file: File) => run("avatar", () => update("avatar", file, "Your avatar has been updated."));
+
+  const handleUpdate = (event: FormEvent) => {
+    event.preventDefault();
+    void run("name", () => update("name", name, "Your account has been updated."));
   };
 
-  const handleLogout = () => {
-    logoutUser().then(
-      () => setUser(undefined),
-      () => alert("Unable to log out."),
-    );
-  };
+  const handleLogout = () =>
+    run("sign-out", async () => {
+      await logoutUser();
+      setUser(undefined);
+    });
 
   return (
     <Container sx={{ my: 2 }}>
@@ -59,24 +56,35 @@ function Page() {
         }}
       >
         <Paper sx={{ padding: 2 }}>
-          <Typography variant={"h5"} align={"center"} sx={{ marginBottom: 2 }}>
+          <Typography variant={"h5"} component={"h1"} align={"center"} sx={{ marginBottom: 2 }}>
             Account
           </Typography>
           <Box sx={{ display: "flex", my: 2, justifyContent: "center" }}>
             <Badge
               overlap={"circular"}
+              // The badge holds a button here, so it must not be hidden from assistive technology.
+              slotProps={{ badge: { "aria-hidden": false } }}
               anchorOrigin={{
                 horizontal: "right",
                 vertical: "bottom",
               }}
               badgeContent={
-                <IconButton component={"label"}>
-                  <Edit />
-                  <input type={"file"} accept="image/*" hidden onChange={handleUpload} />
-                </IconButton>
+                <ImagePicker onError={(message) => notify(message, "error")} onPick={handleUpload}>
+                  {(open) => (
+                    <IconButton
+                      aria-label={"Change Avatar"}
+                      loading={pending === "avatar"}
+                      disabled={pending !== undefined}
+                      onClick={open}
+                    >
+                      <Edit />
+                    </IconButton>
+                  )}
+                </ImagePicker>
               }
             >
               <Avatar
+                alt={""}
                 src={user?.avatar && getFileUrl(user.avatar)}
                 sx={{
                   width: 100,
@@ -85,10 +93,18 @@ function Page() {
               />
             </Badge>
           </Box>
-          <Stack spacing={2}>
-            <TextField type={"text"} label={"Name"} value={name} onChange={(event) => setName(event.target.value)} />
-            <Button variant={"contained"} onClick={handleUpdate}>
-              Update
+          <Stack component={"form"} spacing={2} onSubmit={handleUpdate}>
+            <TextField
+              type={"text"}
+              label={"Name"}
+              autoComplete={"name"}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.name } }}
+              required
+            />
+            <Button type={"submit"} variant={"contained"} loading={pending === "name"} disabled={pending !== undefined}>
+              Save Changes
             </Button>
           </Stack>
           <Box
@@ -99,15 +115,31 @@ function Page() {
               "&>*": { flexGrow: 1 },
             }}
           >
-            <Button color={"info"} variant={"outlined"}>
+            <Button
+              color={"info"}
+              variant={"outlined"}
+              onClick={() => notify("Changing your email is not available yet.")}
+            >
               Change Email
             </Button>
-            <Button color={"info"} variant={"outlined"}>
+            <Button
+              color={"info"}
+              variant={"outlined"}
+              onClick={() => notify("Changing your password is not available yet.")}
+            >
               Change Password
             </Button>
           </Box>
-          <Button color={"error"} variant={"contained"} fullWidth sx={{ marginTop: 1 }} onClick={handleLogout}>
-            Logout
+          <Button
+            color={"error"}
+            variant={"outlined"}
+            fullWidth
+            sx={{ marginTop: 1 }}
+            loading={pending === "sign-out"}
+            disabled={pending !== undefined}
+            onClick={handleLogout}
+          >
+            Sign Out
           </Button>
         </Paper>
       </Stack>

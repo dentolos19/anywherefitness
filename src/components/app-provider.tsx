@@ -10,7 +10,7 @@ export default function AppProvider(props: { children: ReactNode }) {
   return (
     <StyledEngineProvider enableCssLayer>
       <ThemeProvider theme={theme}>
-        <CssBaseline />
+        <CssBaseline enableColorScheme />
         <AppContextProvider>
           <AppShell>{props.children}</AppShell>
         </AppContextProvider>

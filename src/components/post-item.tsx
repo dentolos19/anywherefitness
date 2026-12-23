@@ -1,82 +1,44 @@
-import { Chat, Delete, Edit, Favorite, MoreVert, Share } from "@mui/icons-material";
-import {
-  Avatar,
-  Card,
-  CardActions,
-  CardContent,
-  CardHeader,
-  CardMedia,
-  IconButton,
-  ListItemIcon,
-  ListItemText,
-  Menu,
-  MenuItem,
-  Tooltip,
-  Typography,
-} from "@mui/material";
-import { useState } from "react";
+import { Chat, Favorite, Share } from "@mui/icons-material";
+import { Card, CardActions, CardContent, CardMedia, IconButton, Tooltip, Typography } from "@mui/material";
 
 import { useApp } from "#/components/app-context";
+import ContentHeader from "#/components/content-header";
 import { getFileUrl, type Post } from "#/lib/database";
 
 type PostItemProps = {
   post: Post;
-  onDelete: (id: string) => void;
+  onDelete: () => Promise<unknown>;
 };
 
 export default function PostItem(props: PostItemProps) {
-  const { user } = useApp();
-  const [anchor, setAnchor] = useState<HTMLElement | undefined>();
-
-  const handleTodo = () => alert("This feature is not implemented yet!");
+  const { notify } = useApp();
 
   return (
-    <Card>
-      <CardHeader
-        avatar={<Avatar src={props.post.expand.author.avatar && getFileUrl(props.post.expand.author.avatar)} />}
-        title={props.post.expand.author.name}
-        subheader={props.post.created.toString()}
-        action={
-          props.post.author === user?.id && (
-            <>
-              <IconButton onClick={(event) => setAnchor(event.currentTarget)}>
-                <MoreVert />
-              </IconButton>
-              <Menu open={anchor !== undefined} anchorEl={anchor} onClose={() => setAnchor(undefined)}>
-                <MenuItem onClick={handleTodo}>
-                  <ListItemIcon>
-                    <Edit />
-                  </ListItemIcon>
-                  <ListItemText>Edit</ListItemText>
-                </MenuItem>
-                <MenuItem onClick={() => props.onDelete(props.post.id)}>
-                  <ListItemIcon>
-                    <Delete />
-                  </ListItemIcon>
-                  <ListItemText>Delete</ListItemText>
-                </MenuItem>
-              </Menu>
-            </>
-          )
-        }
-      />
-      {props.post.cover && <CardMedia component={"img"} src={getFileUrl(props.post.cover)} />}
-      <CardContent>
+    <Card component={"article"}>
+      <ContentHeader kind={"Post"} record={props.post} onDelete={props.onDelete} />
+      {props.post.cover && (
+        <CardMedia
+          component={"img"}
+          alt={`Cover shared by ${props.post.expand.author.name}`}
+          src={getFileUrl(props.post.cover)}
+        />
+      )}
+      <CardContent sx={{ overflowWrap: "anywhere" }}>
         <Typography>{props.post.message}</Typography>
       </CardContent>
       <CardActions>
         <Tooltip title={"Like"}>
-          <IconButton onClick={handleTodo}>
+          <IconButton onClick={() => notify("Likes are not available yet.")}>
             <Favorite />
           </IconButton>
         </Tooltip>
         <Tooltip title={"Comment"}>
-          <IconButton onClick={handleTodo}>
+          <IconButton onClick={() => notify("Comments are not available yet.")}>
             <Chat />
           </IconButton>
         </Tooltip>
         <Tooltip title={"Share"}>
-          <IconButton onClick={handleTodo}>
+          <IconButton onClick={() => notify("Sharing is not available yet.")}>
             <Share />
           </IconButton>
         </Tooltip>

@@ -1,126 +1,112 @@
 import { Add, Check } from "@mui/icons-material";
-import {
-  Alert,
-  Container,
-  Fab,
-  IconButton,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  Paper,
-  Typography,
-} from "@mui/material";
+import { Box, Container, Fab, IconButton, List, ListItem, ListItemButton, ListItemText, Paper } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { useApp } from "#/components/app-context";
-import Loading from "#/components/loading";
+import { EmptyState, ListSkeleton, LoadError } from "#/components/data-states";
+import PageTitle from "#/components/page-title";
+import ConfirmDialog from "#/dialogs/confirm-dialog";
 import GoalDialog from "#/dialogs/goal-dialog";
-import { getProfile, type Profile, updateProfile } from "#/lib/database";
+import { getProfile, updateProfile } from "#/lib/database";
+import { formatDate } from "#/lib/format";
+import { useResource } from "#/lib/hooks";
 import { type Goal } from "#/lib/types";
 
 export const Route = createFileRoute("/profile/goals")({ component: Page });
 
 function Page() {
   const { user } = useApp();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [profile, setProfile] = useState<Profile>();
-  const [goals, setGoals] = useState<Goal[]>([]);
+  const { data: profile, failed, reload, setData: setProfile } = useResource(() => getProfile(user?.id ?? ""));
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogData, setDialogData] = useState<Goal | undefined>(undefined);
+  const [confirming, setConfirming] = useState(false);
+  // The goal the open dialog works on, or undefined for a new one.
+  const [selected, setSelected] = useState<number>();
 
-  useEffect(() => {
-    if (!user) return;
-    getProfile(user.id)
-      .then((profile) => {
-        setProfile(profile);
-        setGoals(profile.goals || []);
-      })
-      .catch(() => setError("Unable to load your profile."))
-      .finally(() => setLoading(false));
-  }, [user]);
+  const goals = profile?.goals ?? [];
+  const goal = selected === undefined ? undefined : goals[selected];
 
-  if (loading) return <Loading />;
-  if (error) return <Alert severity="error">{error}</Alert>;
-
-  const updateChanges = (value: Goal[]) => {
-    if (!profile) return;
-    setLoading(true);
-    updateProfile(profile.id, { goals: value })
-      .then((newProfile) => {
-        setGoals(value);
-        setProfile(newProfile);
-      })
-      .catch(() => alert("Unable to update goals."))
-      .finally(() => setLoading(false));
+  const save = async (value: Goal[]) => {
+    if (profile) setProfile(await updateProfile(profile.id, { goals: value }));
   };
 
-  const handleDialogClose = (value: Goal | undefined) => {
-    setDialogOpen(false);
-    if (!value) return;
-    let newGoals: Goal[] = [];
-    if (dialogData) {
-      const index = goals.indexOf(dialogData);
-      if (index !== -1) {
-        newGoals = [...goals];
-        newGoals[index] = value;
-      }
-    } else {
-      newGoals = [...goals, value];
-    }
-    updateChanges(newGoals);
-  };
+  const handleSave = (value: Goal) =>
+    save(goal ? goals.map((item, index) => (index === selected ? value : item)) : [...goals, value]);
 
-  const handleDelete = (index: number) => {
-    const newGoals = [...goals];
-    newGoals.splice(index, 1);
-    updateChanges(newGoals);
-  };
+  const handleComplete = () => save(goals.filter((_, index) => index !== selected));
 
   return (
     <>
-      <GoalDialog open={dialogOpen} onClose={handleDialogClose} data={dialogData} />
+      <PageTitle>Goals</PageTitle>
+      <GoalDialog open={dialogOpen} data={goal} onSave={handleSave} onClose={() => setDialogOpen(false)} />
+      <ConfirmDialog
+        open={confirming}
+        title={"Complete Goal?"}
+        description={"A completed goal is removed from your list. This cannot be undone."}
+        action={"Complete"}
+        onConfirm={handleComplete}
+        onClose={() => setConfirming(false)}
+      />
       <Container sx={{ my: 2 }}>
-        <List sx={{ maxWidth: 600, mx: "auto" }}>
-          {goals.length > 0 ? (
-            goals.map((item, index) => (
-              <ListItem
-                key={index}
-                secondaryAction={
-                  <IconButton onClick={() => handleDelete(index)}>
-                    <Check />
-                  </IconButton>
-                }
-                disablePadding
-              >
-                <Paper sx={{ width: "100%" }}>
-                  <ListItemButton
-                    onClick={() => {
-                      setDialogData(item);
-                      setDialogOpen(true);
-                    }}
+        <Box sx={{ maxWidth: 600, mx: "auto" }}>
+          {profile ? (
+            goals.length > 0 ? (
+              <List>
+                {goals.map((item, index) => (
+                  <ListItem
+                    key={index}
+                    secondaryAction={
+                      <IconButton
+                        aria-label={`Complete ${item.title}`}
+                        onClick={() => {
+                          setSelected(index);
+                          setConfirming(true);
+                        }}
+                      >
+                        <Check />
+                      </IconButton>
+                    }
+                    disablePadding
                   >
-                    <ListItemText primary={item.title} secondary={item.due && `Due ${item.due}`} />
-                  </ListItemButton>
-                </Paper>
-              </ListItem>
-            ))
+                    <Paper sx={{ width: "100%" }}>
+                      <ListItemButton
+                        onClick={() => {
+                          setSelected(index);
+                          setDialogOpen(true);
+                        }}
+                      >
+                        <ListItemText
+                          primary={item.title}
+                          secondary={item.due && `Due ${formatDate(item.due)}`}
+                          sx={{ overflowWrap: "anywhere", paddingRight: 4 }}
+                        />
+                      </ListItemButton>
+                    </Paper>
+                  </ListItem>
+                ))}
+              </List>
+            ) : (
+              <EmptyState title={"No goals yet."}>Use the add button to set your first one.</EmptyState>
+            )
+          ) : failed ? (
+            <LoadError onRetry={reload}>Your goals could not be loaded.</LoadError>
           ) : (
-            <Typography align={"center"}>No goals yet.</Typography>
+            <ListSkeleton height={64} label={"Loading Goals"} />
           )}
-        </List>
-        <Fab
-          color={"primary"}
-          sx={{ position: "fixed", bottom: { xs: 80, sm: 30 }, right: 30 }}
-          onClick={() => {
-            setDialogData(undefined);
-            setDialogOpen(true);
-          }}
-        >
-          <Add />
-        </Fab>
+        </Box>
+        {profile && (
+          <Fab
+            aria-label={"Add A Goal"}
+            color={"primary"}
+            sx={{ position: "fixed", bottom: { xs: 80, sm: 30 }, right: 30 }}
+            onClick={() => {
+              setSelected(undefined);
+              setDialogOpen(true);
+            }}
+          >
+            <Add />
+          </Fab>
+        )}
       </Container>
     </>
   );

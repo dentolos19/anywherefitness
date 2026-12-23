@@ -1,0 +1,73 @@
+import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from "@mui/material";
+import { type FormEvent, type ReactNode, useId } from "react";
+
+import { useAction } from "#/lib/hooks";
+
+type FormDialogProps = {
+  open: boolean;
+  title: string;
+  description: string;
+  action: string;
+  children: ReactNode;
+  maxWidth?: "sm" | "xs";
+  onOpen: () => void;
+  onSubmit: () => Promise<unknown>;
+  onClose: () => void;
+};
+
+/** A dialog with a form that stays open, with its values, until the submission succeeds. */
+export default function FormDialog(props: FormDialogProps) {
+  const titleId = useId();
+  const { error, pending, run, setError } = useAction();
+
+  const handleOpen = () => {
+    setError("");
+    props.onOpen();
+  };
+
+  const handleClose = () => {
+    if (!pending) props.onClose();
+  };
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    void run(async () => {
+      await props.onSubmit();
+      props.onClose();
+    });
+  };
+
+  return (
+    <Dialog
+      component={"form"}
+      open={props.open}
+      onSubmit={handleSubmit}
+      onClose={handleClose}
+      maxWidth={props.maxWidth ?? "xs"}
+      aria-labelledby={titleId}
+      slotProps={{ transition: { onEnter: handleOpen } }}
+      fullWidth
+    >
+      <DialogTitle id={titleId}>{props.title}</DialogTitle>
+      <DialogContent>
+        <Stack spacing={2}>
+          <Typography>{props.description}</Typography>
+          {props.children}
+        </Stack>
+      </DialogContent>
+      {error && (
+        <Alert severity={"error"} sx={{ mx: 3 }}>
+          {error}
+        </Alert>
+      )}
+      <DialogActions>
+        <Button type={"button"} onClick={handleClose} disabled={pending}>
+          Cancel
+        </Button>
+        <Button type={"submit"} variant={"contained"} loading={pending}>
+          {props.action}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}

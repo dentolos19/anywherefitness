@@ -3,8 +3,8 @@ import { eq } from "drizzle-orm";
 import { asset } from "#/lib/database/schema";
 import { getBucket, getDatabase } from "#/lib/database/server";
 import { logError } from "#/lib/http.server";
+import { MAX_ASSET_SIZE } from "#/lib/limits";
 
-export const MAX_ASSET_SIZE = 50 * 1024 * 1024;
 /** A form with one asset, leaving room for its text fields and boundaries. */
 export const MAX_FORM_SIZE = MAX_ASSET_SIZE + 1024 * 1024;
 

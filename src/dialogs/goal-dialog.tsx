@@ -1,12 +1,16 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography } from "@mui/material";
-import { type FormEvent, useState } from "react";
+import { TextField } from "@mui/material";
+import { useState } from "react";
 
+import { TEXT_LIMITS } from "#/lib/limits";
 import { type Goal } from "#/lib/types";
+
+import FormDialog from "./form-dialog";
 
 type GoalDialogProps = {
   open: boolean;
-  onClose: (value: Goal | undefined) => void;
   data?: Goal;
+  onSave: (value: Goal) => Promise<unknown>;
+  onClose: () => void;
 };
 
 export default function GoalDialog(props: GoalDialogProps) {
@@ -20,48 +24,39 @@ export default function GoalDialog(props: GoalDialogProps) {
     setTitle(props.data?.title || "");
   };
 
-  const handleCancel = () => {
-    props.onClose(undefined);
-  };
-
-  const handleSave = (event: FormEvent) => {
-    event.preventDefault();
-    props.onClose({ title, description, due: date });
-  };
-
   return (
-    <Dialog
-      component={"form"}
+    <FormDialog
       open={props.open}
-      onSubmit={handleSave}
-      onClose={handleCancel}
-      maxWidth={"xs"}
-      slotProps={{ transition: { onEnter: handleOpen } }}
-      fullWidth
+      title={"Goal Setting"}
+      description={"Describe what you are going to achieve."}
+      action={"Save Changes"}
+      onOpen={handleOpen}
+      onSubmit={() => props.onSave({ title, description, due: date })}
+      onClose={props.onClose}
     >
-      <DialogTitle>Goal Setting</DialogTitle>
-      <DialogContent>
-        <Stack spacing={2}>
-          <Typography>Describe what you are going to achieve.</Typography>
-          <TextField type={"text"} label={"Title"} value={title} onChange={(e) => setTitle(e.target.value)} required />
-          <TextField
-            type={"text"}
-            label={"Description"}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            multiline
-          />
-          <TextField type={"date"} label={"Date"} value={date} onChange={(e) => setDate(e.target.value)} />
-        </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button type={"button"} onClick={handleCancel}>
-          Cancel
-        </Button>
-        <Button type={"submit"} variant={"contained"}>
-          Save
-        </Button>
-      </DialogActions>
-    </Dialog>
+      <TextField
+        type={"text"}
+        label={"Title"}
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.title } }}
+        required
+      />
+      <TextField
+        type={"text"}
+        label={"Description"}
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.description } }}
+        multiline
+      />
+      <TextField
+        type={"date"}
+        label={"Date"}
+        value={date}
+        onChange={(e) => setDate(e.target.value)}
+        slotProps={{ inputLabel: { shrink: true } }}
+      />
+    </FormDialog>
   );
 }

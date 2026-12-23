@@ -10,7 +10,7 @@ export default function Loading() {
         justifyContent: "center",
       }}
     >
-      <CircularProgress />
+      <CircularProgress aria-label={"Loading"} />
     </Box>
   );
 }

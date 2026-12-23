@@ -37,7 +37,9 @@ export type Profile = {
 };
 
 async function request<T>(url: string, options?: RequestInit) {
-  const response = await fetch(url, options);
+  const response = await fetch(url, options).catch(() => {
+    throw new Error("The server could not be reached. Check your connection and try again.");
+  });
 
   if (!response.ok) {
     const body = (await response.json().catch(() => undefined)) as { error?: string } | undefined;

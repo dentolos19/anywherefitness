@@ -21,12 +21,16 @@
 
 - [`src/components/app-shell.tsx`](src/components/app-shell.tsx) renders a top app bar with notifications, profile, and about actions.
 - On small screens, a bottom navigation bar shows Home, Track, and Ads, and the app bar shows a back button.
-- On larger screens, the app bar shows the title image and a menu button that opens a drawer with the same navigation.
+- On larger screens, the app bar shows the title image and a menu button that opens a drawer with the same navigation. Both mark the current section.
 - Pages render inside a `Container` with `Paper` sections, and floating actions use a fixed `Fab` or `SpeedDial` offset above the bottom navigation.
 - The shell shows the authentication view until a session is restored.
+- Every page has one `h1`. Use [`PageTitle`](src/components/page-title.tsx) where the design shows no heading.
 
 ## Components
 
-- Put modal forms in `src/dialogs/` as MUI `Dialog` components that report results through an `onClose(value)` callback, with `undefined` for cancel.
+- Put modal forms in `src/dialogs/` on top of [`FormDialog`](src/dialogs/form-dialog.tsx), which stays open with its values until the submission succeeds and shows the failure inline.
+- Confirm anything that deletes data with [`ConfirmDialog`](src/dialogs/confirm-dialog.tsx). Never use `alert` or `confirm`.
+- Report other results with `notify` from [`useApp`](src/components/app-context.tsx).
+- Load data with `useResource`, and show its loading, empty, and error states with [`src/components/data-states.tsx`](src/components/data-states.tsx).
 - Put views and shared components in `src/components/`.
 - Static images live in `public/assets/`.

@@ -13,6 +13,7 @@ import {
   BottomNavigation,
   BottomNavigationAction,
   Box,
+  Container,
   Divider,
   Drawer,
   IconButton,
@@ -25,11 +26,12 @@ import {
   Tooltip,
 } from "@mui/material";
 import { unstable_useEnhancedEffect as useEnhancedEffect } from "@mui/material/utils";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useCanGoBack, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import React, { useState } from "react";
 
 import { useApp } from "#/components/app-context";
 import AuthenticationView from "#/components/authentication-view";
+import { LoadError } from "#/components/data-states";
 import Loading from "#/components/loading";
 import { getUser } from "#/lib/database";
 
@@ -49,28 +51,34 @@ const navigations = [
     icon: <EmojiPeople />,
     url: "/advertisements",
   },
-];
+] as const;
 
 export default function AppShell(props: { children?: React.ReactNode }) {
   const navigate = useNavigate();
   const router = useRouter();
+  const canGoBack = useCanGoBack();
+  const pathname = useLocation({ select: (location) => location.pathname });
 
   const { user, setUser } = useApp();
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
 
-  useEnhancedEffect(() => {
-    if (user) {
-      setLoading(false);
-      return;
-    }
+  const section = navigations.find(({ url }) => pathname === url || (url !== "/" && pathname.startsWith(`${url}/`)));
+
+  const restoreSession = () => {
+    setFailed(false);
+    setLoading(true);
     getUser()
-      .then((authUser) => {
-        if (authUser) setUser(authUser);
-      })
-      .catch((error) => console.error("Unable to restore the session.", error))
+      .then(setUser, () => setFailed(true))
       .finally(() => setLoading(false));
-  }, []);
+  };
+  useEnhancedEffect(restoreSession, []);
+
+  const handleBack = () => {
+    if (canGoBack) router.history.back();
+    else void navigate({ to: "/" });
+  };
 
   return (
     <Box
@@ -81,58 +89,58 @@ export default function AppShell(props: { children?: React.ReactNode }) {
       <AppBar>
         <Toolbar>
           <Box sx={{ display: { xs: "none", sm: "flex" }, alignItems: "center" }}>
-            <IconButton onClick={() => setOpen(true)}>
+            <IconButton aria-label={"Open Menu"} onClick={() => setOpen(true)}>
               <Menu />
             </IconButton>
             <Box sx={{ height: 50 }}>
-              <img src={"/assets/title.png"} />
+              <img src={"/assets/title.png"} alt={"Anywhere Fitness"} />
             </Box>
           </Box>
           <Box sx={{ display: { xs: "block", sm: "none" } }}>
-            <IconButton onClick={() => router.history.back()}>
+            <IconButton aria-label={"Back"} onClick={handleBack}>
               <ChevronLeft />
             </IconButton>
           </Box>
           <Box sx={{ flexGrow: 1 }} />
           <Box>
             <Tooltip title={"Notifications"}>
-              <IconButton onClick={() => navigate({ to: "/notifications" })}>
+              <IconButton component={Link} to={"/notifications"}>
                 <Notifications />
               </IconButton>
             </Tooltip>
             <Tooltip title={"Profile"}>
-              <IconButton onClick={() => navigate({ to: "/profile" })}>
+              <IconButton component={Link} to={"/profile"}>
                 <AccountCircle />
               </IconButton>
             </Tooltip>
             <Tooltip title={"About"}>
-              <IconButton onClick={() => navigate({ to: "/about" })}>
+              <IconButton component={Link} to={"/about"}>
                 <Info />
               </IconButton>
             </Tooltip>
           </Box>
         </Toolbar>
-        <Drawer open={open} onClose={() => setOpen(false)}>
+        <Drawer open={open} onClose={() => setOpen(false)} slotProps={{ paper: { "aria-label": "Menu" } }}>
           <Toolbar>
-            <IconButton onClick={() => setOpen(false)}>
+            <IconButton aria-label={"Close Menu"} onClick={() => setOpen(false)}>
               <ChevronLeft />
             </IconButton>
           </Toolbar>
           <Divider />
           <List>
-            {navigations.map((navigation, index) => (
+            {navigations.map((navigation) => (
               <ListItem
-                key={index}
+                key={navigation.url}
                 disablePadding
                 sx={{
                   width: 300,
                 }}
               >
                 <ListItemButton
-                  onClick={() => {
-                    navigate({ to: navigation.url });
-                    setOpen(false);
-                  }}
+                  component={Link}
+                  to={navigation.url}
+                  selected={navigation === section}
+                  onClick={() => setOpen(false)}
                 >
                   <ListItemIcon>{navigation.icon}</ListItemIcon>
                   <ListItemText>{navigation.label}</ListItemText>
@@ -143,7 +151,10 @@ export default function AppShell(props: { children?: React.ReactNode }) {
         </Drawer>
       </AppBar>
       <BottomNavigation
+        component={"nav"}
+        aria-label={"Main"}
         showLabels
+        value={section?.url ?? null}
         sx={{
           display: { xs: "flex", sm: "none" },
           width: "100vw",
@@ -151,12 +162,14 @@ export default function AppShell(props: { children?: React.ReactNode }) {
           bottom: 0,
         }}
       >
-        {navigations.map((navigation, index) => (
+        {navigations.map((navigation) => (
           <BottomNavigationAction
-            key={index}
+            key={navigation.url}
             label={navigation.label}
             icon={navigation.icon}
-            onClick={() => navigate({ to: navigation.url })}
+            component={Link}
+            to={navigation.url}
+            value={navigation.url}
           />
         ))}
       </BottomNavigation>
@@ -168,8 +181,18 @@ export default function AppShell(props: { children?: React.ReactNode }) {
         }}
       >
         <Toolbar />
-        <Box sx={{ flex: "1", overflow: "hidden auto" }}>
-          {loading ? <Loading /> : user ? props.children : <AuthenticationView />}
+        <Box component={"main"} sx={{ flex: "1", overflow: "hidden auto", position: "relative" }}>
+          {loading ? (
+            <Loading />
+          ) : failed ? (
+            <Container sx={{ my: 2, maxWidth: 500 }}>
+              <LoadError onRetry={restoreSession}>Your session could not be restored.</LoadError>
+            </Container>
+          ) : user ? (
+            props.children
+          ) : (
+            <AuthenticationView />
+          )}
         </Box>
         <BottomNavigation sx={{ display: { xs: "flex", sm: "none" } }} />
       </Box>

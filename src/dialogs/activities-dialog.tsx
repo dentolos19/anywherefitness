@@ -9,13 +9,19 @@ type ActivitiesDialogProps = {
 
 export default function ActivitiesDialog(props: ActivitiesDialogProps) {
   return (
-    <Dialog open={props.open} onClose={() => props.onClose(undefined)} maxWidth={"xs"} fullWidth>
-      <DialogTitle>Select An Activity</DialogTitle>
+    <Dialog
+      open={props.open}
+      onClose={() => props.onClose(undefined)}
+      maxWidth={"xs"}
+      aria-labelledby={"activities-title"}
+      fullWidth
+    >
+      <DialogTitle id={"activities-title"}>Select An Activity</DialogTitle>
       <List sx={{ pt: 0 }}>
-        {activities.map((activities) => (
-          <ListItem key={activities.name} disablePadding>
-            <ListItemButton onClick={() => props.onClose(activities.name)}>
-              <ListItemText primary={activities.name} />
+        {activities.map((activity) => (
+          <ListItem key={activity.name} disablePadding>
+            <ListItemButton onClick={() => props.onClose(activity.name)}>
+              <ListItemText primary={activity.name} />
             </ListItemButton>
           </ListItem>
         ))}

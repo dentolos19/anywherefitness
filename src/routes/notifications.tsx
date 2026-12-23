@@ -1,17 +1,9 @@
 import { ChevronRight, Notifications } from "@mui/icons-material";
-import {
-  Container,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Paper,
-  Typography,
-} from "@mui/material";
+import { Container, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Paper } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
+import PageTitle from "#/components/page-title";
 import NotificationDialog from "#/dialogs/notification-dialog";
 
 const notifications = [
@@ -30,6 +22,7 @@ function Page() {
 
   return (
     <>
+      <PageTitle>Notifications</PageTitle>
       <NotificationDialog open={dialogOpen} data={dialogData} onClose={() => setDialogOpen(false)} />
       <Container sx={{ my: 2 }}>
         <List sx={{ maxWidth: 600, mx: "auto" }}>
@@ -45,12 +38,11 @@ function Page() {
                   <ListItemIcon>
                     <Notifications />
                   </ListItemIcon>
-                  <ListItemText>
-                    <Typography variant={"h6"}>{notification.title}</Typography>
-                    <Typography color={"text.secondary"} noWrap>
-                      {notification.message}
-                    </Typography>
-                  </ListItemText>
+                  <ListItemText
+                    primary={notification.title}
+                    secondary={notification.message}
+                    slotProps={{ primary: { variant: "h6" }, secondary: { noWrap: true, variant: "body1" } }}
+                  />
                   <ChevronRight />
                 </ListItemButton>
               </Paper>

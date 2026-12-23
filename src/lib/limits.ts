@@ -1,3 +1,5 @@
+export const MAX_ASSET_SIZE = 50 * 1024 * 1024;
+
 /** The most characters each text field accepts, shared by the forms and the API. */
 export const TEXT_LIMITS = {
   description: 5000,

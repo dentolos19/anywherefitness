@@ -1,14 +1,17 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography } from "@mui/material";
-import { type FormEvent, useState } from "react";
+import { Button, Stack, TextField } from "@mui/material";
+import { useState } from "react";
 
+import { TEXT_LIMITS } from "#/lib/limits";
 import { type Workout } from "#/lib/types";
 
+import FormDialog from "./form-dialog";
 import WorkoutSelectorDialog from "./workout-selector-dialog";
 
 type WorkoutDialogProps = {
   open: boolean;
-  onClose: (value: Workout | undefined) => void;
   data?: Workout;
+  onSave: (value: Workout) => Promise<unknown>;
+  onClose: () => void;
 };
 
 export default function WorkoutDialog(props: WorkoutDialogProps) {
@@ -31,23 +34,6 @@ export default function WorkoutDialog(props: WorkoutDialogProps) {
     setStartTime(props.data?.startTime || "");
   };
 
-  const handleCancel = () => {
-    props.onClose(undefined);
-  };
-
-  const handleSave = (event: FormEvent) => {
-    event.preventDefault();
-    props.onClose({
-      name,
-      category,
-      notes,
-      reps,
-      sets,
-      startTime,
-      endTime,
-    });
-  };
-
   return (
     <>
       <WorkoutSelectorDialog
@@ -59,74 +45,77 @@ export default function WorkoutDialog(props: WorkoutDialogProps) {
           setCategory(value.category);
         }}
       />
-      <Dialog
-        component={"form"}
+      <FormDialog
         open={props.open}
-        onSubmit={handleSave}
-        onClose={handleCancel}
+        title={"Workout Manager"}
+        description={"Record your workout here."}
+        action={"Save Changes"}
         maxWidth={"sm"}
-        slotProps={{ transition: { onEnter: handleOpen } }}
-        fullWidth
+        onOpen={handleOpen}
+        onSubmit={() => props.onSave({ name, category, notes, reps, sets, startTime, endTime })}
+        onClose={props.onClose}
       >
-        <DialogTitle>Workout Manager</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2}>
-            <Typography>Record your workout here.</Typography>
-            <Stack spacing={1}>
-              <TextField type={"text"} label={"Name"} value={name} onChange={(e) => setName(e.target.value)} required />
-              <TextField
-                type={"text"}
-                label={"Category"}
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              />
-              <Button variant={"outlined"} onClick={() => setDialogOpen(true)}>
-                Select
-              </Button>
-            </Stack>
-            <TextField
-              type={"text"}
-              label={"Notes"}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              multiline
-            />
-            <TextField
-              type={"number"}
-              label={"Reps"}
-              value={reps}
-              onChange={(e) => setReps(Number(e.target.value))}
-              slotProps={{
-                htmlInput: { min: 0 },
-              }}
-            />
-            <TextField
-              type={"number"}
-              label={"Sets"}
-              value={sets}
-              onChange={(e) => setSets(Number(e.target.value))}
-              slotProps={{
-                htmlInput: { min: 0 },
-              }}
-            />
-            <TextField
-              type={"time"}
-              label={"Start Time"}
-              value={startTime}
-              onChange={(e) => setStartTime(e.target.value)}
-            />
-            <TextField type={"time"} label={"End Time"} value={endTime} onChange={(e) => setEndTime(e.target.value)} />
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button type={"button"} onClick={handleCancel}>
-            Cancel
+        <Stack spacing={1}>
+          <TextField
+            type={"text"}
+            label={"Name"}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.title } }}
+            required
+          />
+          <TextField
+            type={"text"}
+            label={"Category"}
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.title } }}
+          />
+          <Button variant={"outlined"} onClick={() => setDialogOpen(true)}>
+            Select Exercise
           </Button>
-          <Button type={"submit"} variant={"contained"}>
-            Save
-          </Button>
-        </DialogActions>
-      </Dialog>
+        </Stack>
+        <TextField
+          type={"text"}
+          label={"Notes"}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.description } }}
+          multiline
+        />
+        <TextField
+          type={"number"}
+          label={"Reps"}
+          value={reps}
+          onChange={(e) => setReps(Number(e.target.value))}
+          slotProps={{
+            htmlInput: { min: 0 },
+          }}
+        />
+        <TextField
+          type={"number"}
+          label={"Sets"}
+          value={sets}
+          onChange={(e) => setSets(Number(e.target.value))}
+          slotProps={{
+            htmlInput: { min: 0 },
+          }}
+        />
+        <TextField
+          type={"time"}
+          label={"Start Time"}
+          value={startTime}
+          onChange={(e) => setStartTime(e.target.value)}
+          slotProps={{ inputLabel: { shrink: true } }}
+        />
+        <TextField
+          type={"time"}
+          label={"End Time"}
+          value={endTime}
+          onChange={(e) => setEndTime(e.target.value)}
+          slotProps={{ inputLabel: { shrink: true } }}
+        />
+      </FormDialog>
     </>
   );
 }

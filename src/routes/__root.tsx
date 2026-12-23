@@ -11,6 +11,11 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Anywhere Fitness" },
+      {
+        name: "description",
+        content:
+          "Share your fitness journey, plan gym workouts, and set personal goals with the Anywhere Fitness community.",
+      },
     ],
     links: [
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },

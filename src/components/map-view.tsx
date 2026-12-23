@@ -1,18 +1,22 @@
-import { Alert, Box } from "@mui/material";
+import { Box } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
+
+import { LoadError } from "#/components/data-states";
 
 const center: [number, number] = [103.849472, 1.3791139];
 const style = "https://tiles.openfreemap.org/styles/liberty";
 
 export default function MapView() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     let active = true;
+    let loaded = false;
     let map: import("maplibre-gl").Map | undefined;
 
     const load = async () => {
@@ -31,12 +35,16 @@ export default function MapView() {
           zoom: 16,
         });
         map.addControl(new maplibre.NavigationControl(), "top-right");
-        map.on("error", (event) => {
-          if (active) setError(event.error.message || "Unable to load the map.");
+        map.once("load", () => {
+          loaded = true;
+          if (active) setFailed(false);
         });
-      } catch (loadError) {
-        console.error("Unable to initialize MapLibre.", loadError);
-        if (active) setError("Unable to load the map.");
+        // A single tile that fails later leaves the rest of the map usable.
+        map.on("error", () => {
+          if (active && !loaded) setFailed(true);
+        });
+      } catch {
+        if (active) setFailed(true);
       }
     };
 
@@ -45,15 +53,20 @@ export default function MapView() {
       active = false;
       map?.remove();
     };
-  }, []);
+  }, [attempt]);
+
+  const handleRetry = () => {
+    setFailed(false);
+    setAttempt((attempt) => attempt + 1);
+  };
 
   return (
     <Box sx={{ height: "100%", position: "relative", width: "100%" }}>
       <Box ref={containerRef} sx={{ height: "100%", width: "100%" }} />
-      {error && (
-        <Alert severity="error" sx={{ left: "50%", position: "absolute", top: 16, transform: "translateX(-50%)" }}>
-          {error}
-        </Alert>
+      {failed && (
+        <Box sx={{ left: 16, maxWidth: 420, mx: "auto", position: "absolute", right: 64, top: 16 }}>
+          <LoadError onRetry={handleRetry}>The map could not be loaded.</LoadError>
+        </Box>
       )}
     </Box>
   );

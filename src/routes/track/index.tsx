@@ -3,18 +3,20 @@ import { Box, Chip, SpeedDial, SpeedDialAction } from "@mui/material";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { useApp } from "#/components/app-context";
 import MapView from "#/components/map-view";
+import PageTitle from "#/components/page-title";
 import ActivitiesDialog from "#/dialogs/activities-dialog";
 
 export const Route = createFileRoute("/track/")({ component: Page });
 
 function Page() {
   const navigate = useNavigate();
+  const { notify } = useApp();
 
   const [activity, setActivity] = useState<string>();
   const [activitiesDialogOpen, setActivitiesDialogOpen] = useState(false);
 
-  const handleTodo = () => alert("This feature is not implemented yet!");
   const handleGym = () => navigate({ to: "/track/gym" });
   const handleActivities = () => setActivitiesDialogOpen(true);
 
@@ -26,6 +28,7 @@ function Page() {
 
   return (
     <>
+      <PageTitle>Track</PageTitle>
       <ActivitiesDialog open={activitiesDialogOpen} onClose={handleActivitiesDialogClose} />
       <Box sx={{ height: "100%" }}>
         <MapView />
@@ -45,10 +48,15 @@ function Page() {
             variant={"filled"}
           />
         )}
-        <SpeedDial ariaLabel={""} icon={<Add />} sx={{ position: "fixed", bottom: { xs: 80, sm: 30 }, left: 30 }}>
+        {/* Raised on phones, where the map's attribution spans the full width below it. */}
+        <SpeedDial
+          ariaLabel={"Track Actions"}
+          icon={<Add />}
+          sx={{ position: "fixed", bottom: { xs: 124, sm: 30 }, left: 30 }}
+        >
           <SpeedDialAction
             icon={<MusicNote />}
-            onClick={handleTodo}
+            onClick={() => notify("Music is not available yet.")}
             slotProps={{
               tooltip: {
                 title: "Music",
@@ -59,7 +67,7 @@ function Page() {
           />
           <SpeedDialAction
             icon={<MonitorHeart />}
-            onClick={handleTodo}
+            onClick={() => notify("Heart rate monitoring is not available yet.")}
             slotProps={{
               tooltip: {
                 title: "HRM",

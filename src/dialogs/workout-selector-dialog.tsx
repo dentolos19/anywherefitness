@@ -20,18 +20,30 @@ type WorkoutSelectorDialogProps = {
 
 export default function WorkoutSelectorDialog(props: WorkoutSelectorDialogProps) {
   return (
-    <Dialog open={props.open} onClose={() => props.onClose(undefined)} maxWidth={"xs"} fullWidth>
-      <DialogTitle>Record A Workout</DialogTitle>
+    <Dialog
+      open={props.open}
+      onClose={() => props.onClose(undefined)}
+      maxWidth={"xs"}
+      aria-labelledby={"exercises-title"}
+      fullWidth
+    >
+      <DialogTitle id={"exercises-title"}>Record A Workout</DialogTitle>
       <List sx={{ paddingTop: 0, "& ul": { padding: 0 } }} subheader={<li />}>
         {workouts.map((workout) => (
           <Box component={"ul"} key={workout.name}>
             <Box component={"li"}>
               <ListSubheader>{workout.name}</ListSubheader>
-              {workout.exercises.map((exercise, index) => (
+              {workout.exercises.map((exercise) => (
                 <ListItem
-                  key={index}
+                  key={exercise.name}
                   secondaryAction={
-                    <IconButton LinkComponent={"a"} edge={"end"} href={exercise.url} target={"_blank"}>
+                    <IconButton
+                      aria-label={`Watch ${exercise.name}`}
+                      edge={"end"}
+                      href={exercise.url}
+                      rel={"noopener"}
+                      target={"_blank"}
+                    >
                       <Info />
                     </IconButton>
                   }

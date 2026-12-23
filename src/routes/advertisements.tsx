@@ -1,81 +1,74 @@
 import { Add } from "@mui/icons-material";
-import { Alert, Container, Fab, Stack } from "@mui/material";
-import { unstable_useEnhancedEffect as useEnhancedEffect } from "@mui/material/utils";
+import { Box, Container, Fab, Stack } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 import AdvertisementItem from "#/components/advertisement-item";
-import Loading from "#/components/loading";
-import PostAdvertisementDialog, { type PostAdvertisementDialogData } from "#/dialogs/post-advertisement-dialog";
+import { EmptyState, ListSkeleton, LoadError } from "#/components/data-states";
+import PageTitle from "#/components/page-title";
+import PostAdvertisementDialog from "#/dialogs/post-advertisement-dialog";
 import { type Advertisement, createAdvertisement, deleteAdvertisement, getAdvertisements } from "#/lib/database";
+import { useResource } from "#/lib/hooks";
 
 export const Route = createFileRoute("/advertisements")({ component: Page });
 
 function Page() {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
+  const {
+    data: advertisements,
+    failed,
+    reload,
+    setData: setAdvertisements,
+  } = useResource<Advertisement[]>(async () => (await getAdvertisements()).items);
   const [open, setOpen] = useState(false);
 
-  useEnhancedEffect(() => {
-    getAdvertisements()
-      .then((advertisements) => setAdvertisements(advertisements.items))
-      .catch(() => setError("Unable to load advertisements."))
-      .finally(() => setLoading(false));
-  }, []);
-
-  if (loading) return <Loading />;
-  if (error) return <Alert severity="error">{error}</Alert>;
-
-  const handlePost = (value: PostAdvertisementDialogData | undefined) => {
-    setOpen(false);
-    if (!value) return;
-    setLoading(true);
-    createAdvertisement({
-      title: value.title,
-      description: value.description,
-    }).then(
-      (advertisement) => {
-        setAdvertisements([advertisement, ...advertisements]);
-        setLoading(false);
-      },
-      () => {
-        alert("Unable to create advertisement!");
-        setLoading(false);
-      },
-    );
+  const handlePost = async (value: { title: string; description: string }) => {
+    const advertisement = await createAdvertisement(value);
+    setAdvertisements((advertisements = []) => [advertisement, ...advertisements]);
   };
 
-  const handleDelete = (id: string) => {
-    setLoading(true);
-    deleteAdvertisement(id).then(
-      () => {
-        setAdvertisements(advertisements.filter((advertisement) => advertisement.id !== id));
-        setLoading(false);
-      },
-      () => {
-        alert("Unable to delete post!");
-        setLoading(false);
-      },
-    );
+  const handleDelete = async (id: string) => {
+    await deleteAdvertisement(id);
+    setAdvertisements((advertisements) => advertisements?.filter((advertisement) => advertisement.id !== id));
   };
 
   return (
     <>
-      <PostAdvertisementDialog open={open} onClose={handlePost} />
+      <PageTitle>Advertisements</PageTitle>
+      <PostAdvertisementDialog open={open} onPost={handlePost} onClose={() => setOpen(false)} />
       <Container sx={{ my: 2 }}>
-        <Stack spacing={1} sx={{ maxWidth: 500, mx: "auto" }}>
-          {advertisements.map((advertisement, index) => (
-            <AdvertisementItem key={index} advertisement={advertisement} onDelete={handleDelete} />
-          ))}
-        </Stack>
-        <Fab
-          color={"primary"}
-          sx={{ position: "fixed", bottom: { xs: 80, sm: 30 }, right: 30 }}
-          onClick={() => setOpen(true)}
-        >
-          <Add />
-        </Fab>
+        <Box sx={{ maxWidth: 500, mx: "auto" }}>
+          {advertisements ? (
+            advertisements.length > 0 ? (
+              <Stack spacing={1}>
+                {advertisements.map((advertisement) => (
+                  <AdvertisementItem
+                    key={advertisement.id}
+                    advertisement={advertisement}
+                    onDelete={() => handleDelete(advertisement.id)}
+                  />
+                ))}
+              </Stack>
+            ) : (
+              <EmptyState title={"No advertisements yet."}>
+                Use the add button to invite others to train with you.
+              </EmptyState>
+            )
+          ) : failed ? (
+            <LoadError onRetry={reload}>Advertisements could not be loaded.</LoadError>
+          ) : (
+            <ListSkeleton height={216} label={"Loading Advertisements"} />
+          )}
+        </Box>
+        {advertisements && (
+          <Fab
+            aria-label={"Create An Advertisement"}
+            color={"primary"}
+            sx={{ position: "fixed", bottom: { xs: 80, sm: 30 }, right: 30 }}
+            onClick={() => setOpen(true)}
+          >
+            <Add />
+          </Fab>
+        )}
       </Container>
     </>
   );

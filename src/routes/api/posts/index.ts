@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { desc, eq } from "drizzle-orm";
 
-import { createAsset, deleteAsset, MAX_ASSET_SIZE, MAX_FORM_SIZE } from "#/lib/database/assets";
+import { createAsset, deleteAsset, MAX_FORM_SIZE } from "#/lib/database/assets";
 import { authError, requireUser } from "#/lib/database/auth";
 import { post, user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
 import { logError, readForm, rejectMethod } from "#/lib/http.server";
-import { isWithinLimits } from "#/lib/limits";
+import { isWithinLimits, MAX_ASSET_SIZE } from "#/lib/limits";
 import { limitRequest } from "#/lib/rate-limit";
 
 const fields = {
