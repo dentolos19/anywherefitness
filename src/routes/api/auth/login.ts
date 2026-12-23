@@ -22,7 +22,7 @@ async function POST({ request }: { request: Request }) {
       .from(user)
       .where(eq(user.username, data.username.trim().toLowerCase()))
       .limit(1);
-    if (!record || !(await verifyPassword(data.password, record.passwordHash))) {
+    if (!(await verifyPassword(data.password, record?.passwordHash)) || !record) {
       return Response.json({ error: "The username or password is incorrect." }, { status: 401 });
     }
 

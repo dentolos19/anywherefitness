@@ -48,6 +48,23 @@ test("an account can register once, sign in, and sign out", async () => {
   expect((await call("GET", "auth/session", { cookie })).status).toBe(401);
 });
 
+test("signing in hashes a password for an unknown username too, so its speed does not reveal who has an account", async () => {
+  await signUp("casey");
+  const hash = spyOn(crypto.subtle, "deriveBits");
+  const attempt = async (username: string) => {
+    hash.mockClear();
+    const response = await call("POST", "auth/login", { json: { password: "wrong-password", username } });
+    return { calls: hash.mock.calls.map(([algorithm]) => algorithm), response };
+  };
+  const [known, unknown] = [await attempt("casey"), await attempt("nobody")];
+  hash.mockRestore();
+  expect(unknown.response.status).toBe(401);
+  expect(await unknown.response.json()).toEqual(await known.response.json());
+  expect(unknown.calls).toHaveLength(1);
+  expect(unknown.calls[0]).toMatchObject({ iterations: 100_000, name: "PBKDF2" });
+  expect(unknown.calls[0]).toMatchObject({ iterations: (known.calls[0] as { iterations: number }).iterations });
+});
+
 test("a malformed body is a client error", async () => {
   for (const path of ["auth/login", "auth/register"])
     for (const body of ["{", "null", "[]", '"text"']) expect((await call("POST", path, { body })).status).toBe(400);

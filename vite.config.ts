@@ -8,7 +8,6 @@ const config = defineConfig({
   server: {
     port: 3000,
     strictPort: true,
-    allowedHosts: true,
   },
   build: {
     // Hashed files get their own folder, so `public/_headers` can cache them without touching `public/assets/`.
