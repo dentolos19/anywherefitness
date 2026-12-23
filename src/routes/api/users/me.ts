@@ -1,23 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
 
-import { createAsset, deleteAsset, MAX_ASSET_SIZE } from "#/lib/database/assets";
+import { createAsset, deleteAsset, MAX_ASSET_SIZE, MAX_FORM_SIZE } from "#/lib/database/assets";
 import { authError, requireUser } from "#/lib/database/auth";
 import { user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { rejectMethod } from "#/lib/http.server";
+import { logError, readForm, rejectMethod } from "#/lib/http.server";
+import { isWithinLimits } from "#/lib/limits";
+import { limitRequest } from "#/lib/rate-limit";
 
 async function PATCH({ request }: { request: Request }) {
   let avatarId = "";
 
   try {
     const currentUser = await requireUser(request);
-    const form = await request.formData();
+    const limited = await limitRequest("UPLOAD_LIMIT", currentUser.id);
+    if (limited) return limited;
+
+    const form = await readForm(request, MAX_FORM_SIZE);
     const avatar = form.get("avatar");
     const name = form.get("name");
     const updates: { avatar?: string; name?: string } = {};
 
     if (typeof name === "string" && name.trim()) updates.name = name.trim();
+    if (updates.name && !isWithinLimits({ name: updates.name })) {
+      return Response.json({ error: "The name is too long." }, { status: 400 });
+    }
     if (avatar instanceof File && avatar.size > 0) {
       if (!avatar.type.startsWith("image/")) {
         return Response.json({ error: "The avatar must be an image." }, { status: 400 });
@@ -36,9 +44,7 @@ async function PATCH({ request }: { request: Request }) {
     const [record] = await getDatabase().update(user).set(updates).where(eq(user.id, currentUser.id)).returning();
     avatarId = "";
     if (updates.avatar && currentUser.avatar) {
-      await deleteAsset(currentUser.avatar).catch((error: unknown) =>
-        console.error("Unable to delete the previous avatar.", error),
-      );
+      await deleteAsset(currentUser.avatar).catch((error: unknown) => logError("previous_avatar_delete_failed", error));
     }
 
     return Response.json({
@@ -50,9 +56,7 @@ async function PATCH({ request }: { request: Request }) {
     });
   } catch (error) {
     if (avatarId)
-      await deleteAsset(avatarId).catch((deleteError: unknown) =>
-        console.error("Unable to delete the unused avatar.", deleteError),
-      );
+      await deleteAsset(avatarId).catch((deleteError: unknown) => logError("unused_avatar_delete_failed", deleteError));
     return authError(error);
   }
 }

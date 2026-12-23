@@ -4,15 +4,15 @@ import { eq } from "drizzle-orm";
 import { createSession, verifyPassword } from "#/lib/database/auth";
 import { user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { rejectMethod } from "#/lib/http.server";
-import { limitRequest } from "#/lib/rate-limit";
+import { errorResponse, readJson, rejectMethod } from "#/lib/http.server";
+import { limitSignIn } from "#/lib/rate-limit";
 
 async function POST({ request }: { request: Request }) {
   try {
-    const limited = await limitRequest(request);
+    const limited = await limitSignIn(request);
     if (limited) return limited;
 
-    const data = (await request.json()) as { password?: unknown; username?: unknown };
+    const data = await readJson(request);
     if (typeof data.password !== "string" || typeof data.username !== "string") {
       return Response.json({ error: "A username and password are required." }, { status: 400 });
     }
@@ -38,8 +38,7 @@ async function POST({ request }: { request: Request }) {
       { headers: { "Set-Cookie": cookie } },
     );
   } catch (error) {
-    console.error(error);
-    return Response.json({ error: "Unable to log in." }, { status: 500 });
+    return errorResponse("sign_in_failed", error, "Unable to sign in.");
   }
 }
 

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { deleteSession, getSessionUser } from "#/lib/database/auth";
-import { rejectMethod } from "#/lib/http.server";
+import { errorResponse, rejectMethod } from "#/lib/http.server";
 
 async function GET({ request }: { request: Request }) {
   try {
@@ -9,8 +9,7 @@ async function GET({ request }: { request: Request }) {
     if (!user) return Response.json({ error: "Authentication required." }, { status: 401 });
     return Response.json(user);
   } catch (error) {
-    console.error(error);
-    return Response.json({ error: "Unable to restore the session." }, { status: 500 });
+    return errorResponse("session_restore_failed", error, "Unable to restore the session.");
   }
 }
 
@@ -18,8 +17,7 @@ async function DELETE({ request }: { request: Request }) {
   try {
     return new Response(null, { headers: { "Set-Cookie": await deleteSession(request) }, status: 204 });
   } catch (error) {
-    console.error(error);
-    return Response.json({ error: "Unable to log out." }, { status: 500 });
+    return errorResponse("sign_out_failed", error, "Unable to sign out.");
   }
 }
 

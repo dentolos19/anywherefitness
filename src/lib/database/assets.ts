@@ -2,8 +2,11 @@ import { eq } from "drizzle-orm";
 
 import { asset } from "#/lib/database/schema";
 import { getBucket, getDatabase } from "#/lib/database/server";
+import { logError } from "#/lib/http.server";
 
 export const MAX_ASSET_SIZE = 50 * 1024 * 1024;
+/** A form with one asset, leaving room for its text fields and boundaries. */
+export const MAX_FORM_SIZE = MAX_ASSET_SIZE + 1024 * 1024;
 
 async function hashFile(file: File) {
   const buffer = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
@@ -27,7 +30,7 @@ export async function createAsset(file: File) {
   } catch (error) {
     await getBucket()
       .delete(id)
-      .catch((deleteError: unknown) => console.error("Unable to delete the orphaned asset.", deleteError));
+      .catch((deleteError: unknown) => logError("orphaned_asset_delete_failed", deleteError));
     throw error;
   }
 }

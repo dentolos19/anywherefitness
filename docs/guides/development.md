@@ -20,6 +20,6 @@ Bindings are declared on the Worker's `env` in `alchemy.run.ts` and read with `i
 ## Checks
 
 - `just check` runs lint fixes, formatting, and type checks with Bun. It can rewrite files.
-- `just test` runs the suites in `tests/*.test.ts`, which mock the database and bucket, so they need no services.
+- `just test` runs the suites in `tests/*.test.ts`, which call the API routes against an in-memory SQLite database with the real migrations, so they need no services. [`tests/worker.ts`](../../tests/worker.ts) holds the bindings.
 - `just secure` runs the [security checks](security-checks.md).
 - The [Quality Gate](../../.github/workflows/test.yml) runs `just check` and `just test` on pull requests and before every deployment.

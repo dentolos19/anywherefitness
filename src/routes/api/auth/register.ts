@@ -3,15 +3,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createSession, hashPassword } from "#/lib/database/auth";
 import { profile, user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { rejectMethod } from "#/lib/http.server";
-import { limitRequest } from "#/lib/rate-limit";
+import { errorResponse, readJson, rejectMethod } from "#/lib/http.server";
+import { isWithinLimits } from "#/lib/limits";
+import { limitSignIn } from "#/lib/rate-limit";
 
 async function POST({ request }: { request: Request }) {
   try {
-    const limited = await limitRequest(request);
+    const limited = await limitSignIn(request);
     if (limited) return limited;
 
-    const data = (await request.json()) as Record<string, unknown>;
+    const data = await readJson(request);
     const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
     const name = typeof data.name === "string" ? data.name.trim() : "";
     const password = typeof data.password === "string" ? data.password : "";
@@ -22,6 +23,12 @@ async function POST({ request }: { request: Request }) {
         { error: "Complete every field and use a password with at least eight characters." },
         { status: 400 },
       );
+    }
+    if (!/^[^\s@]+@[^\s@]+$/.test(email)) {
+      return Response.json({ error: "Enter a valid email address." }, { status: 400 });
+    }
+    if (!isWithinLimits({ email, name, password, username })) {
+      return Response.json({ error: "One of the fields is too long." }, { status: 400 });
     }
 
     const id = crypto.randomUUID();
@@ -40,8 +47,7 @@ async function POST({ request }: { request: Request }) {
     if (error instanceof Error && error.message.includes("UNIQUE constraint failed")) {
       return Response.json({ error: "That username or email is already registered." }, { status: 409 });
     }
-    console.error(error);
-    return Response.json({ error: "Unable to register." }, { status: 500 });
+    return errorResponse("sign_up_failed", error, "Unable to sign up.");
   }
 }
 

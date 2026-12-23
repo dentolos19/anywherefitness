@@ -43,9 +43,11 @@ On the `production` stage, the D1 database, R2 bucket, and Worker use `RemovalPo
 
 The stack still declares the unused `AppIsrCache` KV namespace without `protect`. Once a deploy has released it, delete that line from `alchemy.run.ts` and deploy again to delete the namespace. See [ADR 0005](../decisions/0005-tanstack-start.md#kv-namespace).
 
-## Rate Limit
+## Rate Limits
 
 Login and register share the `AUTH_LIMIT` binding: 10 attempts per minute per client IP, checked before the password hash, answered with 429. Production uses namespace `1300` and other stages `1301`.
+
+Posts and account changes, which can store a 50 MB file each, share the `UPLOAD_LIMIT` binding: 20 per minute per user. Production uses namespace `1302` and other stages `1303`. A limiter that fails lets the request continue and logs `rate_limit_failed`.
 
 ## Data
 

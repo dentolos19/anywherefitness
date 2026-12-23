@@ -5,7 +5,7 @@ import { deleteAsset } from "#/lib/database/assets";
 import { authError, requireUser } from "#/lib/database/auth";
 import { post } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { rejectMethod } from "#/lib/http.server";
+import { logError, rejectMethod } from "#/lib/http.server";
 
 async function DELETE({ params, request }: { params: { id: string }; request: Request }) {
   try {
@@ -16,9 +16,7 @@ async function DELETE({ params, request }: { params: { id: string }; request: Re
       .returning();
     if (!record) return Response.json({ error: "Post not found." }, { status: 404 });
     if (record.cover) {
-      await deleteAsset(record.cover).catch((error: unknown) =>
-        console.error("Unable to delete the post cover.", error),
-      );
+      await deleteAsset(record.cover).catch((error: unknown) => logError("post_cover_delete_failed", error));
     }
     return new Response(null, { status: 204 });
   } catch (error) {

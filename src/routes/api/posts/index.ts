@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { desc, eq } from "drizzle-orm";
 
-import { createAsset, deleteAsset, MAX_ASSET_SIZE } from "#/lib/database/assets";
+import { createAsset, deleteAsset, MAX_ASSET_SIZE, MAX_FORM_SIZE } from "#/lib/database/assets";
 import { authError, requireUser } from "#/lib/database/auth";
 import { post, user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { rejectMethod } from "#/lib/http.server";
+import { logError, readForm, rejectMethod } from "#/lib/http.server";
+import { isWithinLimits } from "#/lib/limits";
+import { limitRequest } from "#/lib/rate-limit";
 
 const fields = {
   author: post.authorId,
@@ -58,11 +60,17 @@ async function POST({ request }: { request: Request }) {
 
   try {
     const currentUser = await requireUser(request);
-    const form = await request.formData();
+    const limited = await limitRequest("UPLOAD_LIMIT", currentUser.id);
+    if (limited) return limited;
+
+    const form = await readForm(request, MAX_FORM_SIZE);
     const coverFile = form.get("cover");
     const message = form.get("message");
     if (typeof message !== "string" || !message.trim()) {
       return Response.json({ error: "A message is required." }, { status: 400 });
+    }
+    if (!isWithinLimits({ message: message.trim() })) {
+      return Response.json({ error: "The message is too long." }, { status: 400 });
     }
 
     if (coverFile instanceof File && coverFile.size > 0) {
@@ -98,7 +106,8 @@ async function POST({ request }: { request: Request }) {
       { status: 201 },
     );
   } catch (error) {
-    if (cover) await deleteAsset(cover).catch(() => undefined);
+    if (cover)
+      await deleteAsset(cover).catch((deleteError: unknown) => logError("unused_cover_delete_failed", deleteError));
     return authError(error);
   }
 }

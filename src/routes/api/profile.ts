@@ -4,8 +4,9 @@ import { and, eq } from "drizzle-orm";
 import { authError, requireUser } from "#/lib/database/auth";
 import { profile } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { rejectMethod } from "#/lib/http.server";
+import { readJson, rejectMethod } from "#/lib/http.server";
 import { type Goal, type Workout } from "#/lib/types";
+import { isGoals, isRecord, isWorkouts } from "#/lib/validation";
 
 const format = (record: typeof profile.$inferSelect) => ({
   goals: record.goals as Goal[],
@@ -35,18 +36,20 @@ async function GET({ request }: { request: Request }) {
 async function PATCH({ request }: { request: Request }) {
   try {
     const currentUser = await requireUser(request);
-    const data = (await request.json()) as {
-      goals?: Goal[];
-      id?: unknown;
-      settings?: Record<string, unknown>;
-      workouts?: Workout[];
-    };
-    if (typeof data.id !== "string") return Response.json({ error: "A profile ID is required." }, { status: 400 });
+    const { goals, id, settings, workouts } = await readJson(request);
+    if (typeof id !== "string") return Response.json({ error: "A profile ID is required." }, { status: 400 });
+    if (
+      (goals !== undefined && !isGoals(goals)) ||
+      (settings !== undefined && !isRecord(settings)) ||
+      (workouts !== undefined && !isWorkouts(workouts))
+    ) {
+      return Response.json({ error: "The profile changes are invalid." }, { status: 400 });
+    }
 
     const [record] = await getDatabase()
       .update(profile)
-      .set({ goals: data.goals, settings: data.settings, workouts: data.workouts })
-      .where(and(eq(profile.id, data.id), eq(profile.userId, currentUser.id)))
+      .set({ goals, settings, workouts })
+      .where(and(eq(profile.id, id), eq(profile.userId, currentUser.id)))
       .returning();
     if (!record) return Response.json({ error: "Profile not found." }, { status: 404 });
     return Response.json(format(record));

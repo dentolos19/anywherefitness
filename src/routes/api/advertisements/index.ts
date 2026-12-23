@@ -4,7 +4,8 @@ import { desc, eq } from "drizzle-orm";
 import { authError, requireUser } from "#/lib/database/auth";
 import { advertisement, user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { rejectMethod } from "#/lib/http.server";
+import { readJson, rejectMethod } from "#/lib/http.server";
+import { isWithinLimits } from "#/lib/limits";
 
 async function GET({ request }: { request: Request }) {
   try {
@@ -51,11 +52,14 @@ async function GET({ request }: { request: Request }) {
 async function POST({ request }: { request: Request }) {
   try {
     const currentUser = await requireUser(request);
-    const data = (await request.json()) as { description?: unknown; title?: unknown };
+    const data = await readJson(request);
     const description = typeof data.description === "string" ? data.description.trim() : "";
     const title = typeof data.title === "string" ? data.title.trim() : "";
     if (!description || !title) {
       return Response.json({ error: "A title and description are required." }, { status: 400 });
+    }
+    if (!isWithinLimits({ description, title })) {
+      return Response.json({ error: "The title or description is too long." }, { status: 400 });
     }
 
     const [record] = await getDatabase()

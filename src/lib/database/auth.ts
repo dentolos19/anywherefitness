@@ -1,7 +1,8 @@
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, lte } from "drizzle-orm";
 
 import { session, user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
+import { errorResponse, HttpError } from "#/lib/http.server";
 
 const COOKIE_NAME = "anywherefitness_session";
 const ITERATIONS = 100_000;
@@ -70,10 +71,12 @@ function getCookie(request: Request, token: string, maxAge: number) {
 
 export async function createSession(request: Request, userId: string) {
   const token = encode(crypto.getRandomValues(new Uint8Array(32)));
-  const expiresAt = Math.floor(Date.now() / 1000) + SESSION_AGE;
-  await getDatabase()
-    .insert(session)
-    .values({ expiresAt, tokenHash: await digest(token), userId });
+  const now = Math.floor(Date.now() / 1000);
+  const database = getDatabase();
+  await database.batch([
+    database.delete(session).where(and(eq(session.userId, userId), lte(session.expiresAt, now))),
+    database.insert(session).values({ expiresAt: now + SESSION_AGE, tokenHash: await digest(token), userId }),
+  ]);
   return getCookie(request, token, SESSION_AGE);
 }
 
@@ -107,14 +110,10 @@ export async function getSessionUser(request: Request) {
 
 export async function requireUser(request: Request) {
   const record = await getSessionUser(request);
-  if (!record) throw new Error("Authentication required.");
+  if (!record) throw new HttpError(401, "Authentication required.");
   return record;
 }
 
 export function authError(error: unknown) {
-  if (error instanceof Error && error.message === "Authentication required.") {
-    return Response.json({ error: error.message }, { status: 401 });
-  }
-  console.error(error);
-  return Response.json({ error: "An unexpected server error occurred." }, { status: 500 });
+  return errorResponse("api_request_failed", error);
 }
