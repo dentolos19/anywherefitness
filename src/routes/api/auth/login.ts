@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { createSession, verifyPassword } from "#/lib/database/auth";
 import { user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { errorResponse, readJson, rejectMethod } from "#/lib/http.server";
+import { errorResponse, methodNotAllowed, readJson } from "#/lib/http.server";
 import { limitSignIn } from "#/lib/rate-limit";
 
 async function POST({ request }: { request: Request }) {
@@ -43,5 +43,5 @@ async function POST({ request }: { request: Request }) {
 }
 
 export const Route = createFileRoute("/api/auth/login")({
-  server: { handlers: { POST, ANY: rejectMethod("OPTIONS", "POST") } },
+  server: { handlers: { POST, ANY: methodNotAllowed("POST") } },
 });

@@ -5,7 +5,7 @@ import { createAsset, deleteAsset, MAX_FORM_SIZE } from "#/lib/database/assets";
 import { authError, requireUser } from "#/lib/database/auth";
 import { user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { logError, readForm, rejectMethod } from "#/lib/http.server";
+import { logError, methodNotAllowed, readForm } from "#/lib/http.server";
 import { isWithinLimits, MAX_ASSET_SIZE } from "#/lib/limits";
 import { limitRequest } from "#/lib/rate-limit";
 
@@ -62,5 +62,5 @@ async function PATCH({ request }: { request: Request }) {
 }
 
 export const Route = createFileRoute("/api/users/me")({
-  server: { handlers: { PATCH, ANY: rejectMethod("OPTIONS", "PATCH") } },
+  server: { handlers: { PATCH, ANY: methodNotAllowed("PATCH") } },
 });

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { getAsset } from "#/lib/database/assets";
 import { authError, requireUser } from "#/lib/database/auth";
-import { rejectMethod } from "#/lib/http.server";
+import { methodNotAllowed } from "#/lib/http.server";
 
 async function GET({ params, request }: { params: { _splat?: string }; request: Request }) {
   try {
@@ -26,5 +26,5 @@ async function GET({ params, request }: { params: { _splat?: string }; request: 
 }
 
 export const Route = createFileRoute("/api/files/$")({
-  server: { handlers: { GET, ANY: rejectMethod("GET", "HEAD", "OPTIONS") } },
+  server: { handlers: { GET, ANY: methodNotAllowed("GET", "HEAD") } },
 });

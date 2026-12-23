@@ -2,7 +2,7 @@ import { expect, spyOn, test } from "bun:test";
 
 import { DrizzleQueryError } from "drizzle-orm";
 
-import { logError, preflight, rejectMethod, secureResponse } from "#/lib/http.server";
+import { logError, methodNotAllowed, preflight, secureResponse } from "#/lib/http.server";
 
 const request = (path: string, method = "GET", headers: Record<string, string> = {}) =>
   new Request(`https://example.com${path}`, { headers, method });
@@ -51,7 +51,7 @@ test("a trailing slash redirects permanently on the same origin", () => {
 test("pages only answer reads, and API routes list the methods they allow", () => {
   expect(preflight(request("/about", "POST"))?.status).toBe(405);
 
-  const reject = rejectMethod("GET", "OPTIONS");
+  const reject = methodNotAllowed("GET");
   expect(reject({ request: request("/api/posts", "PUT") }).status).toBe(405);
   const options = reject({ request: request("/api/posts", "OPTIONS") });
   expect(options.status).toBe(204);

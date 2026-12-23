@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { deleteSession, getSessionUser } from "#/lib/database/auth";
-import { errorResponse, rejectMethod } from "#/lib/http.server";
+import { errorResponse, methodNotAllowed } from "#/lib/http.server";
 
 async function GET({ request }: { request: Request }) {
   try {
@@ -22,5 +22,5 @@ async function DELETE({ request }: { request: Request }) {
 }
 
 export const Route = createFileRoute("/api/auth/session")({
-  server: { handlers: { GET, DELETE, ANY: rejectMethod("DELETE", "GET", "HEAD", "OPTIONS") } },
+  server: { handlers: { GET, DELETE, ANY: methodNotAllowed("DELETE", "GET", "HEAD") } },
 });

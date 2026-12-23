@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { authError, requireUser } from "#/lib/database/auth";
 import { profile } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { readJson, rejectMethod } from "#/lib/http.server";
+import { methodNotAllowed, readJson } from "#/lib/http.server";
 import { type Goal, type Workout } from "#/lib/types";
 import { isGoals, isRecord, isWorkouts } from "#/lib/validation";
 
@@ -59,5 +59,5 @@ async function PATCH({ request }: { request: Request }) {
 }
 
 export const Route = createFileRoute("/api/profile")({
-  server: { handlers: { GET, PATCH, ANY: rejectMethod("GET", "HEAD", "OPTIONS", "PATCH") } },
+  server: { handlers: { GET, PATCH, ANY: methodNotAllowed("GET", "HEAD", "PATCH") } },
 });

@@ -4,7 +4,7 @@ import { desc, eq } from "drizzle-orm";
 import { authError, requireUser } from "#/lib/database/auth";
 import { advertisement, user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { readJson, rejectMethod } from "#/lib/http.server";
+import { methodNotAllowed, readJson } from "#/lib/http.server";
 import { isWithinLimits } from "#/lib/limits";
 
 async function GET({ request }: { request: Request }) {
@@ -90,5 +90,5 @@ async function POST({ request }: { request: Request }) {
 }
 
 export const Route = createFileRoute("/api/advertisements/")({
-  server: { handlers: { GET, POST, ANY: rejectMethod("GET", "HEAD", "OPTIONS", "POST") } },
+  server: { handlers: { GET, POST, ANY: methodNotAllowed("GET", "HEAD", "POST") } },
 });

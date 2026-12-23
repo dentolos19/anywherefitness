@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { authError, requireUser } from "#/lib/database/auth";
 import { advertisement } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { rejectMethod } from "#/lib/http.server";
+import { methodNotAllowed } from "#/lib/http.server";
 
 async function DELETE({ params, request }: { params: { id: string }; request: Request }) {
   try {
@@ -21,5 +21,5 @@ async function DELETE({ params, request }: { params: { id: string }; request: Re
 }
 
 export const Route = createFileRoute("/api/advertisements/$id")({
-  server: { handlers: { DELETE, ANY: rejectMethod("DELETE", "OPTIONS") } },
+  server: { handlers: { DELETE, ANY: methodNotAllowed("DELETE") } },
 });

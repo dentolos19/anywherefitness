@@ -5,7 +5,7 @@ import { deleteAsset } from "#/lib/database/assets";
 import { authError, requireUser } from "#/lib/database/auth";
 import { post } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { logError, rejectMethod } from "#/lib/http.server";
+import { logError, methodNotAllowed } from "#/lib/http.server";
 
 async function DELETE({ params, request }: { params: { id: string }; request: Request }) {
   try {
@@ -25,5 +25,5 @@ async function DELETE({ params, request }: { params: { id: string }; request: Re
 }
 
 export const Route = createFileRoute("/api/posts/$id")({
-  server: { handlers: { DELETE, ANY: rejectMethod("DELETE", "OPTIONS") } },
+  server: { handlers: { DELETE, ANY: methodNotAllowed("DELETE") } },
 });

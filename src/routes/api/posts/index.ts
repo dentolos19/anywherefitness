@@ -5,7 +5,7 @@ import { createAsset, deleteAsset, MAX_FORM_SIZE } from "#/lib/database/assets";
 import { authError, requireUser } from "#/lib/database/auth";
 import { post, user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
-import { logError, readForm, rejectMethod } from "#/lib/http.server";
+import { logError, methodNotAllowed, readForm } from "#/lib/http.server";
 import { isWithinLimits, MAX_ASSET_SIZE } from "#/lib/limits";
 import { limitRequest } from "#/lib/rate-limit";
 
@@ -113,5 +113,5 @@ async function POST({ request }: { request: Request }) {
 }
 
 export const Route = createFileRoute("/api/posts/")({
-  server: { handlers: { GET, POST, ANY: rejectMethod("GET", "HEAD", "OPTIONS", "POST") } },
+  server: { handlers: { GET, POST, ANY: methodNotAllowed("GET", "HEAD", "POST") } },
 });
