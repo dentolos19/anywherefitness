@@ -1,4 +1,6 @@
-export const MAX_ASSET_SIZE = 50 * 1024 * 1024;
+/** The largest image the API stores. The browser shrinks photos before it sends them, so only a large GIF gets near it. */
+export const MAX_ASSET_SIZE = 10 * 1024 * 1024;
+export const MAX_ASSET_LABEL = "10 MB";
 
 /** The most characters each text field accepts, shared by the forms and the API. */
 export const TEXT_LIMITS = {

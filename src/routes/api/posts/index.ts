@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { desc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { createAsset, deleteAsset, MAX_FORM_SIZE } from "#/lib/database/assets";
 import { authError, requireUser } from "#/lib/database/auth";
+import { createPage, getPageQuery } from "#/lib/database/pages";
 import { post, user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
 import { logError, methodNotAllowed, readForm } from "#/lib/http.server";
-import { isWithinLimits, MAX_ASSET_SIZE } from "#/lib/limits";
+import { isWithinLimits } from "#/lib/limits";
 import { limitRequest } from "#/lib/rate-limit";
 
 const fields = {
@@ -37,19 +38,21 @@ const format = (record: Awaited<ReturnType<typeof list>>[number]) => ({
   message: record.message,
 });
 
-async function list() {
+async function list(request: Request) {
+  const page = getPageQuery(request, { created: post.createdAt, id: post.id });
   return getDatabase()
     .select(fields)
     .from(post)
     .innerJoin(user, eq(post.authorId, user.id))
-    .orderBy(desc(post.createdAt))
-    .limit(20);
+    .where(page.where)
+    .orderBy(...page.orderBy)
+    .limit(page.limit);
 }
 
 async function GET({ request }: { request: Request }) {
   try {
     await requireUser(request);
-    return Response.json({ items: (await list()).map(format) });
+    return Response.json(createPage((await list(request)).map(format)));
   } catch (error) {
     return authError(error);
   }
@@ -74,12 +77,6 @@ async function POST({ request }: { request: Request }) {
     }
 
     if (coverFile instanceof File && coverFile.size > 0) {
-      if (!coverFile.type.startsWith("image/")) {
-        return Response.json({ error: "The post cover must be an image." }, { status: 400 });
-      }
-      if (coverFile.size > MAX_ASSET_SIZE) {
-        return Response.json({ error: "The post cover must be no larger than 50 MB." }, { status: 400 });
-      }
       cover = (await createAsset(coverFile)).id;
     }
 

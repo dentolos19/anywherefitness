@@ -25,7 +25,8 @@ function createDatabase() {
   };
 }
 
-const files = new Map<string, Blob>();
+type StoredFile = { data: Blob; options?: { customMetadata?: Record<string, string> } };
+const files = new Map<string, StoredFile>();
 
 /** The Worker's bindings. `limiter` decides what both rate limits answer and records the keys they saw. */
 export const limiter = { answer: async () => ({ success: true }), keys: [] as string[] };
@@ -39,9 +40,18 @@ export const env = {
     delete: async (key: string) => void files.delete(key),
     get: async (key: string) => {
       const file = files.get(key);
-      return file && { body: file.stream(), httpEtag: '"etag"', size: file.size, writeHttpMetadata: () => {} };
+      return (
+        file && {
+          ...file.options,
+          arrayBuffer: () => file.data.arrayBuffer(),
+          body: file.data.stream(),
+          httpEtag: '"etag"',
+          size: file.data.size,
+        }
+      );
     },
-    put: async (key: string, file: Blob) => void files.set(key, file),
+    put: async (key: string, data: BlobPart, options?: StoredFile["options"]) =>
+      void files.set(key, { data: new Blob([data]), options }),
   },
   DATABASE: createDatabase(),
   UPLOAD_LIMIT: { limit },
@@ -58,7 +68,13 @@ export function resetWorker() {
 }
 
 type Handler = (context: { params: Record<string, string>; request: Request }) => Promise<Response>;
-type Options = { body?: BodyInit; cookie?: string; headers?: Record<string, string>; json?: unknown };
+type Options = {
+  body?: BodyInit;
+  cookie?: string;
+  headers?: Record<string, string>;
+  json?: unknown;
+  query?: string;
+};
 
 /** Calls a server route's handler, such as `call("POST", "auth/login", { json })`. */
 export async function call(method: string, path: string, options: Options = {}, params: Record<string, string> = {}) {
@@ -67,7 +83,7 @@ export async function call(method: string, path: string, options: Options = {}, 
   if (options.cookie) headers.set("Cookie", options.cookie);
   if (options.json !== undefined) headers.set("Content-Type", "application/json");
   const body = options.json === undefined ? options.body : JSON.stringify(options.json);
-  const request = new Request(`https://example.com/api/${path}`, { body, headers, method });
+  const request = new Request(`https://example.com/api/${path}${options.query ?? ""}`, { body, headers, method });
   return (Route.options.server.handlers as Record<string, Handler>)[method]({ params, request });
 }
 

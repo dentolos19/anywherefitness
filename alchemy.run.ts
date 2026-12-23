@@ -79,7 +79,7 @@ export const App = Cloudflare.Website.Vite(
           namespaceId: production ? 1300 : 1301,
           simple: { limit: 10, period: 60 },
         }),
-        // Throttles posts and account changes per user, since each can store a 50 MB file.
+        // Throttles posts, advertisements, and account changes per user, since most can store a file.
         UPLOAD_LIMIT: Cloudflare.RateLimit("UPLOAD_LIMIT", {
           namespaceId: production ? 1302 : 1303,
           simple: { limit: 20, period: 60 },

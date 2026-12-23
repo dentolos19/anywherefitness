@@ -7,19 +7,17 @@ import { methodNotAllowed } from "#/lib/http.server";
 async function GET({ params, request }: { params: { _splat?: string }; request: Request }) {
   try {
     await requireUser(request);
-    const { object, record } = await getAsset(params._splat ?? "");
-    if (!object) return new Response("File not found.", { status: 404 });
+    const asset = await getAsset(params._splat ?? "");
+    if (!asset) return new Response("File not found.", { status: 404 });
 
     const headers = new Headers();
-    object.writeHttpMetadata(headers);
     headers.set("Cache-Control", "private, max-age=3600");
     headers.set("Content-Security-Policy", "sandbox");
-    headers.set("Content-Length", object.size.toString());
-    headers.set("ETag", object.httpEtag);
+    headers.set("Content-Length", asset.size.toString());
+    headers.set("ETag", asset.etag);
     headers.set("X-Content-Type-Options", "nosniff");
-    if (record?.type) headers.set("Content-Type", record.type);
-    else if (!headers.has("Content-Type")) headers.set("Content-Type", "application/octet-stream");
-    return new Response(object.body, { headers });
+    headers.set("Content-Type", asset.type);
+    return new Response(asset.body, { headers });
   } catch (error) {
     return authError(error);
   }

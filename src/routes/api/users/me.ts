@@ -6,7 +6,7 @@ import { authError, requireUser } from "#/lib/database/auth";
 import { user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
 import { logError, methodNotAllowed, readForm } from "#/lib/http.server";
-import { isWithinLimits, MAX_ASSET_SIZE } from "#/lib/limits";
+import { isWithinLimits } from "#/lib/limits";
 import { limitRequest } from "#/lib/rate-limit";
 
 async function PATCH({ request }: { request: Request }) {
@@ -27,12 +27,6 @@ async function PATCH({ request }: { request: Request }) {
       return Response.json({ error: "The name is too long." }, { status: 400 });
     }
     if (avatar instanceof File && avatar.size > 0) {
-      if (!avatar.type.startsWith("image/")) {
-        return Response.json({ error: "The avatar must be an image." }, { status: 400 });
-      }
-      if (avatar.size > MAX_ASSET_SIZE) {
-        return Response.json({ error: "The avatar must be no larger than 50 MB." }, { status: 400 });
-      }
       avatarId = (await createAsset(avatar)).id;
       updates.avatar = avatarId;
     }

@@ -1,15 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { desc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { authError, requireUser } from "#/lib/database/auth";
+import { createPage, getPageQuery } from "#/lib/database/pages";
 import { advertisement, user } from "#/lib/database/schema";
 import { getDatabase } from "#/lib/database/server";
 import { methodNotAllowed, readJson } from "#/lib/http.server";
 import { isWithinLimits } from "#/lib/limits";
+import { limitRequest } from "#/lib/rate-limit";
 
 async function GET({ request }: { request: Request }) {
   try {
     await requireUser(request);
+    const page = getPageQuery(request, { created: advertisement.createdAt, id: advertisement.id });
     const records = await getDatabase()
       .select({
         author: advertisement.authorId,
@@ -24,26 +27,29 @@ async function GET({ request }: { request: Request }) {
       })
       .from(advertisement)
       .innerJoin(user, eq(advertisement.authorId, user.id))
-      .orderBy(desc(advertisement.createdAt))
-      .limit(20);
+      .where(page.where)
+      .orderBy(...page.orderBy)
+      .limit(page.limit);
 
-    return Response.json({
-      items: records.map((record) => ({
-        author: record.author,
-        created: record.created,
-        description: record.description,
-        expand: {
-          author: {
-            avatar: record.authorAvatar,
-            id: record.authorId,
-            name: record.authorName,
-            username: record.authorUsername,
+    return Response.json(
+      createPage(
+        records.map((record) => ({
+          author: record.author,
+          created: record.created,
+          description: record.description,
+          expand: {
+            author: {
+              avatar: record.authorAvatar,
+              id: record.authorId,
+              name: record.authorName,
+              username: record.authorUsername,
+            },
           },
-        },
-        id: record.id,
-        title: record.title,
-      })),
-    });
+          id: record.id,
+          title: record.title,
+        })),
+      ),
+    );
   } catch (error) {
     return authError(error);
   }
@@ -52,6 +58,9 @@ async function GET({ request }: { request: Request }) {
 async function POST({ request }: { request: Request }) {
   try {
     const currentUser = await requireUser(request);
+    const limited = await limitRequest("UPLOAD_LIMIT", currentUser.id);
+    if (limited) return limited;
+
     const data = await readJson(request);
     const description = typeof data.description === "string" ? data.description.trim() : "";
     const title = typeof data.title === "string" ? data.title.trim() : "";
