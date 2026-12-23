@@ -8,9 +8,9 @@ It is built with TanStack Start and MUI, and deployed with Alchemy as a Cloudfla
 
 ## Features
 
-- **Community Feed**: Share posts with a message and an optional cover image.
+- **Community Feed**: Share posts with a message and an optional photo. The location saved in the photo is removed.
 - **Advertisements**: Publish fitness listings with a title and description.
-- **Activity Map**: Pick an activity on a map of your surroundings.
+- **Activity Map**: Pick an activity beside a street map.
 - **Gym Workouts**: Build a workout list from exercises grouped by muscle group, with linked videos.
 - **Goals**: Add and remove personal fitness goals.
 - **Accounts**: Register, sign in, and change your name and avatar.
