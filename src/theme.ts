@@ -118,6 +118,28 @@ const theme = createTheme({
     },
     MuiPaper: { styleOverrides: { elevation1: { boxShadow: "none" }, root: { backgroundImage: "none" } } },
     MuiTextField: { defaultProps: { fullWidth: true } },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          "&.Mui-selected, &.Mui-selected:hover": {
+            backgroundColor: "rgba(14, 92, 74, 0.14)",
+            borderColor: theme.vars.palette.primary.main,
+            color: theme.vars.palette.primary.main,
+            fontWeight: 800,
+          },
+          fontWeight: 600,
+          minHeight: 48,
+          textTransform: "none",
+          ...theme.applyStyles("dark", {
+            "&.Mui-selected, &.Mui-selected:hover": {
+              backgroundColor: "rgba(138, 223, 166, 0.2)",
+              borderColor: theme.vars.palette.primary.main,
+              color: theme.vars.palette.primary.main,
+            },
+          }),
+        }),
+      },
+    },
   },
 });
 

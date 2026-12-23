@@ -1,5 +1,5 @@
 import { PhotoCamera } from "@mui/icons-material";
-import { Box, Button, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { Box, Button, Divider, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { useColorScheme } from "@mui/material/styles";
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
@@ -126,7 +126,7 @@ function Settings() {
         <Typography color={"textSecondary"} sx={{ marginBottom: 2, overflowWrap: "anywhere" }}>
           {user?.email}
         </Typography>
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, marginBottom: 1, "& > *": { flex: "1 1 160px" } }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, "& > *": { flex: "1 1 160px" } }}>
           <Button variant={"outlined"} onClick={() => notify("Changing your email is not available yet.")}>
             Change Email
           </Button>
@@ -134,6 +134,7 @@ function Settings() {
             Change Password
           </Button>
         </Box>
+        <Divider sx={{ marginBlock: 2 }} />
         <Button
           color={"error"}
           variant={"outlined"}

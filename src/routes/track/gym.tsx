@@ -116,6 +116,7 @@ function Gym() {
 
 function WorkoutText({ item }: { item: Workout }) {
   const details = [item.category, formatTimeRange(item.startTime, item.endTime)].filter(Boolean).join(", ");
+  const count = formatCount(item.sets, item.reps);
 
   return (
     <>
@@ -123,11 +124,13 @@ function WorkoutText({ item }: { item: Workout }) {
         <Typography sx={{ fontSize: "1.0625rem", fontWeight: 700 }}>{item.name}</Typography>
         {details && <Typography color={"textSecondary"}>{details}</Typography>}
       </Box>
-      <Typography
-        sx={{ fontSize: "1.375rem", fontStretch: "75%", fontWeight: 800, paddingRight: 1.5, whiteSpace: "nowrap" }}
-      >
-        {formatCount(item.sets, item.reps)}
-      </Typography>
+      {count && (
+        <Typography
+          sx={{ fontSize: "1.375rem", fontStretch: "75%", fontWeight: 800, paddingRight: 1.5, whiteSpace: "nowrap" }}
+        >
+          {count}
+        </Typography>
+      )}
     </>
   );
 }

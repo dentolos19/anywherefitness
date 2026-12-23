@@ -60,6 +60,7 @@ function Profile() {
           value={range}
           variant={"fullWidth"}
           onChange={(_, value) => setRange(value)}
+          sx={{ borderBottom: 1, borderColor: "divider" }}
         >
           {(["weekly", "monthly", "yearly"] as const).map((value) => (
             <Tab
@@ -73,7 +74,7 @@ function Profile() {
           ))}
         </Tabs>
         <Box role={"tabpanel"} id={"statistics"} aria-labelledby={`statistics-${range}`} sx={{ padding: 2 }}>
-          <Box component={"dl"} sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", margin: 0 }}>
+          <Box component={"dl"} sx={{ display: "grid", gap: 2, gridTemplateColumns: "1fr 1fr", margin: 0 }}>
             {["Average Distance", "Average Time"].map((label) => (
               <Box key={label} sx={{ display: "flex", flexDirection: "column-reverse" }}>
                 <Typography component={"dt"} color={"textSecondary"}>

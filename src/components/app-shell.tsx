@@ -68,7 +68,21 @@ export default function AppShell(props: { children?: ReactNode }) {
       </TextLink>
       <AppBar position={"sticky"} elevation={0} enableColorOnDark sx={{ bgcolor: BRAND_COLOR, color: "#fff" }}>
         <Toolbar sx={{ gap: 1, height: "var(--header-height)" }}>
-          <Box component={Link} to={"/"} sx={{ borderRadius: 1, color: "inherit", marginRight: 1, paddingBlock: 0.5 }}>
+          <Box
+            component={Link}
+            to={"/"}
+            sx={{
+              alignItems: "center",
+              borderRadius: 1,
+              color: "inherit",
+              display: "inline-flex",
+              justifyContent: "center",
+              marginRight: 1,
+              minHeight: 48,
+              minWidth: 48,
+              paddingBlock: 0.5,
+            }}
+          >
             <Brand compact />
           </Box>
           {user && <Navigation pathname={pathname} />}

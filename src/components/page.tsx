@@ -64,7 +64,7 @@ export default function Page(props: PageProps) {
           color={"primary"}
           onClick={action.onClick}
           sx={{
-            bottom: "calc(var(--bottom-inset) + 16px)",
+            bottom: "calc(var(--bottom-inset) + 20px)",
             display: { xs: "inline-flex", sm: "none" },
             fontSize: "1.0625rem",
             gap: 1,

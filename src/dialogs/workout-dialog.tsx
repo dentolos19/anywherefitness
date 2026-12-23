@@ -78,7 +78,7 @@ export default function WorkoutDialog(props: WorkoutDialogProps) {
           <NumberField label={"Sets"} value={sets} onChange={setSets} />
           <NumberField label={"Reps"} value={reps} onChange={setReps} />
         </Box>
-        <Stack direction={"row"} spacing={1.5}>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
           <TextField
             type={"time"}
             label={"Start Time"}

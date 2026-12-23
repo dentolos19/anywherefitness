@@ -84,7 +84,7 @@ function Achievements() {
             sx={{
               columnGap: 2,
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(136px, 1fr))",
+              gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(auto-fit, minmax(136px, 1fr))" },
               listStyle: "none",
               margin: 0,
               padding: 0,
@@ -94,21 +94,32 @@ function Achievements() {
             {section.achievements.map((item) => (
               <Box component={"li"} key={item.name} sx={{ textAlign: "center" }}>
                 <Box
-                  component={"img"}
-                  src={item.iconUrl}
-                  alt={""}
                   sx={{
                     aspectRatio: "1",
-                    bgcolor: "#fff",
+                    bgcolor: item.unlocked ? "#fff" : "background.default",
+                    border: item.unlocked ? 0 : 1,
+                    borderColor: "divider",
                     borderRadius: "50%",
-                    display: "block",
-                    filter: item.unlocked ? undefined : "grayscale(1)",
-                    marginInline: "auto",
                     marginBottom: 1,
-                    opacity: item.unlocked ? 1 : 0.55,
+                    marginInline: "auto",
+                    overflow: "hidden",
                     width: 88,
                   }}
-                />
+                >
+                  <Box
+                    component={"img"}
+                    src={item.iconUrl}
+                    alt={""}
+                    sx={{
+                      display: "block",
+                      filter: item.unlocked ? undefined : "grayscale(1)",
+                      height: "100%",
+                      objectFit: "cover",
+                      opacity: item.unlocked ? 1 : 0.6,
+                      width: "100%",
+                    }}
+                  />
+                </Box>
                 <Typography sx={{ fontWeight: 700, lineHeight: 1.3 }}>{item.name}</Typography>
                 <Typography
                   variant={"body2"}

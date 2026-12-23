@@ -17,6 +17,9 @@ export const Route = createFileRoute("/notifications")({ component: Notification
 function Notifications() {
   return (
     <Page title={"Notifications"} parent={"/"}>
+      <Typography color={"textSecondary"} sx={{ marginBottom: 2, paddingInline: 2 }}>
+        Real notifications are not sent yet.
+      </Typography>
       {notifications.map((notification) => (
         <Section key={notification.title} padded>
           <Typography variant={"h2"} gutterBottom>
