@@ -145,6 +145,7 @@ function cleanWebp(bytes: Uint8Array) {
     if (end > limit) return undefined;
     const type = text(bytes, offset, offset + 4);
     if (WEBP_CHUNKS.has(type)) {
+      if (type === "VP8X" && size !== 10) return undefined;
       const chunk = bytes.slice(offset, end);
       if (type === "VP8X") chunk[8] &= ~WEBP_METADATA_FLAGS;
       parts.push(chunk);
@@ -181,9 +182,16 @@ function cleanGif(bytes: Uint8Array) {
     } else if (kind === 0x21) {
       end = skipBlocks(offset + 2);
       const label = data.getUint8(offset + 1);
-      // Comments and application data hold metadata, except for the block that loops an animation.
+      // Keep only frame timing and standard 3-byte looping blocks; drop comments, plain text, and extra data.
       const application = text(bytes, offset + 3, offset + 14);
-      keep = label === 0xff ? application === "NETSCAPE2.0" || application === "ANIMEXTS1.0" : label !== 0xfe;
+      const isLoop =
+        label === 0xff &&
+        bytes[offset + 2] === 11 &&
+        (application === "NETSCAPE2.0" || application === "ANIMEXTS1.0") &&
+        bytes[offset + 14] === 3 &&
+        bytes[offset + 15] === 1 &&
+        end === offset + 19;
+      keep = label === 0xf9 || isLoop;
     } else {
       return undefined;
     }

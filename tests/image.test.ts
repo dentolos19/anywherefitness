@@ -50,3 +50,45 @@ test("anything but a complete image is rejected, whatever it claims to be", asyn
     for (let length = 1; length < photo.length; length++) expect(cleanImage(photo.subarray(0, length))).toBeUndefined();
   }
 });
+
+test("a GIF loses plain text and non-looping data inside application extensions", async () => {
+  const gif = await read("photo.gif");
+  const trailer = gif.length - 1;
+  const plainText = Buffer.from([0x21, 0x01, 0x0c, ...Buffer.alloc(12), 0x0a, ...Buffer.from("PhoneMaker"), 0x00]);
+  const netscapePayload = Buffer.from([
+    0x21,
+    0xff,
+    0x0b,
+    ...Buffer.from("NETSCAPE2.0"),
+    0x0a,
+    ...Buffer.from("PhoneMaker"),
+    0x00,
+  ]);
+  const netscapeLoop = Buffer.from([0x21, 0xff, 0x0b, ...Buffer.from("NETSCAPE2.0"), 0x03, 0x01, 0x00, 0x00, 0x00]);
+
+  for (const extra of [plainText, netscapePayload]) {
+    const withExtra = new Uint8Array([...gif.subarray(0, trailer), ...extra, 0x3b]);
+    const cleaned = toText(cleanImage(withExtra)?.bytes);
+    expect(cleaned).not.toContain("PhoneMaker");
+  }
+
+  const withLoop = new Uint8Array([...gif.subarray(0, trailer), ...netscapeLoop, 0x3b]);
+  expect(toText(cleanImage(withLoop)?.bytes)).toContain("NETSCAPE2.0");
+});
+
+test("a WebP with a malformed VP8X chunk is rejected", () => {
+  const bad = Buffer.from([
+    ...Buffer.from("RIFF"),
+    0x0c,
+    0x00,
+    0x00,
+    0x00,
+    ...Buffer.from("WEBP"),
+    ...Buffer.from("VP8X"),
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+  ]);
+  expect(cleanImage(bad)).toBeUndefined();
+});

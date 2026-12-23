@@ -38,6 +38,9 @@ async function PATCH({ request }: { request: Request }) {
     const currentUser = await requireUser(request);
     const { goals, id, settings, workouts } = await readJson(request);
     if (typeof id !== "string") return Response.json({ error: "A profile ID is required." }, { status: 400 });
+    if (goals === undefined && settings === undefined && workouts === undefined) {
+      return Response.json({ error: "No profile changes were provided." }, { status: 400 });
+    }
     if (
       (goals !== undefined && !isGoals(goals)) ||
       (settings !== undefined && !isRecord(settings)) ||

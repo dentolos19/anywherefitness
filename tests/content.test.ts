@@ -189,12 +189,15 @@ test("a profile accepts only goals and workouts the app can show", async () => {
     (await call("PATCH", "profile", { cookie, json: { ...(changes as object), id } })).status;
 
   for (const changes of [
+    {},
     { goals: "text" },
     { goals: [null] },
     { goals: [{ title: 1 }] },
     { goals: Array(501).fill({ title: "Run" }) },
     { settings: [] },
     { workouts: [{ name: "Squat", notes: {} }] },
+    { workouts: [{ name: "Squat", sets: -1 }] },
+    { workouts: [{ name: "Squat", reps: 1.5 }] },
   ])
     expect(await update(changes)).toBe(400);
   expect(await update({ goals: [{ description: "x".repeat(300_000), title: "Run" }] })).toBe(413);

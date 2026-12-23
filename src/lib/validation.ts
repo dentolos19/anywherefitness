@@ -15,6 +15,14 @@ export const isGoals = (value: unknown): value is Goal[] =>
     (item) => isRecord(item) && typeof item.title === "string" && hasFields(item, "string", ["description", "due"]),
   );
 
+const hasCounts = (value: Record<string, unknown>, fields: string[]) =>
+  fields.every(
+    (field) =>
+      value[field] === undefined ||
+      value[field] === null ||
+      (typeof value[field] === "number" && Number.isInteger(value[field]) && value[field] >= 0),
+  );
+
 export const isWorkouts = (value: unknown): value is Workout[] =>
   Array.isArray(value) &&
   value.length <= MAX_LIST_ITEMS &&
@@ -23,5 +31,5 @@ export const isWorkouts = (value: unknown): value is Workout[] =>
       isRecord(item) &&
       typeof item.name === "string" &&
       hasFields(item, "string", ["category", "endTime", "notes", "startTime"]) &&
-      hasFields(item, "number", ["reps", "sets"]),
+      hasCounts(item, ["reps", "sets"]),
   );
