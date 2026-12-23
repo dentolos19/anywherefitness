@@ -1,4 +1,4 @@
-import { Info } from "@mui/icons-material";
+import { PlayCircleOutlined } from "@mui/icons-material";
 import {
   Box,
   Dialog,
@@ -27,44 +27,47 @@ export default function WorkoutSelectorDialog(props: WorkoutSelectorDialogProps)
       aria-labelledby={"exercises-title"}
       fullWidth
     >
-      <DialogTitle id={"exercises-title"}>Record A Workout</DialogTitle>
-      <List sx={{ paddingTop: 0, "& ul": { padding: 0 } }} subheader={<li />}>
+      <DialogTitle id={"exercises-title"}>Choose an Exercise</DialogTitle>
+      <Box sx={{ overflow: "auto", paddingBottom: 1 }}>
         {workouts.map((workout) => (
-          <Box component={"ul"} key={workout.name}>
-            <Box component={"li"}>
-              <ListSubheader>{workout.name}</ListSubheader>
-              {workout.exercises.map((exercise) => (
-                <ListItem
-                  key={exercise.name}
-                  secondaryAction={
-                    <IconButton
-                      aria-label={`Watch ${exercise.name}`}
-                      edge={"end"}
-                      href={exercise.url}
-                      rel={"noopener"}
-                      target={"_blank"}
-                    >
-                      <Info />
-                    </IconButton>
-                  }
-                  disablePadding
-                >
-                  <ListItemButton
-                    onClick={() =>
-                      props.onClose({
-                        name: exercise.name,
-                        category: workout.name,
-                      })
-                    }
+          <List
+            key={workout.name}
+            disablePadding
+            aria-label={workout.name}
+            subheader={
+              <ListSubheader
+                component={"div"}
+                aria-hidden
+                sx={{ color: "text.secondary", fontSize: "0.9375rem", fontWeight: 700 }}
+              >
+                {workout.name}
+              </ListSubheader>
+            }
+          >
+            {workout.exercises.map((exercise) => (
+              <ListItem
+                key={exercise.name}
+                secondaryAction={
+                  <IconButton
+                    aria-label={`Watch ${exercise.name}`}
+                    edge={"end"}
+                    href={exercise.url}
+                    rel={"noopener"}
+                    target={"_blank"}
                   >
-                    <ListItemText primary={exercise.name} />
-                  </ListItemButton>
-                </ListItem>
-              ))}
-            </Box>
-          </Box>
+                    <PlayCircleOutlined />
+                  </IconButton>
+                }
+                disablePadding
+              >
+                <ListItemButton onClick={() => props.onClose({ name: exercise.name, category: workout.name })}>
+                  <ListItemText primary={exercise.name} />
+                </ListItemButton>
+              </ListItem>
+            ))}
+          </List>
         ))}
-      </List>
+      </Box>
     </Dialog>
   );
 }

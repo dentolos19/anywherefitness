@@ -1,11 +1,12 @@
-import { Alert, Box, Button, Container, Paper, Stack, TextField } from "@mui/material";
-import { type FormEvent, useState } from "react";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
+import { Alert, Box, Button, IconButton, InputAdornment, Stack, TextField, Typography } from "@mui/material";
+import { type ComponentProps, type FormEvent, useState } from "react";
 
 import { useApp } from "#/components/app-context";
-import PageTitle from "#/components/page-title";
 import { loginUser, registerUser } from "#/lib/database";
 import { useAction } from "#/lib/hooks";
 import { TEXT_LIMITS } from "#/lib/limits";
+import { BRAND_COLOR } from "#/theme";
 
 export default function AuthenticationView() {
   const { setUser } = useApp();
@@ -17,158 +18,200 @@ export default function AuthenticationView() {
   const [password, setPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
   const [mismatch, setMismatch] = useState(false);
+  const registering = mode === "register";
 
-  const handleMode = (value: "login" | "register") => {
-    setMode(value);
+  const handleMode = () => {
+    setMode(registering ? "login" : "register");
     setError("");
   };
 
-  const handleLogin = (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    void run(async () => setUser(await loginUser({ username, password })));
-  };
-
-  const handleRegister = (event: FormEvent) => {
-    event.preventDefault();
-    if (password !== confirmPassword) {
+    if (registering && password !== confirmPassword) {
       setMismatch(true);
       return;
     }
-    void run(async () => setUser(await registerUser({ name, username, email, password })));
+    void run(async () =>
+      setUser(
+        registering ? await registerUser({ name, username, email, password }) : await loginUser({ username, password }),
+      ),
+    );
   };
 
   return (
-    <Container sx={{ my: 2 }}>
-      <PageTitle>{mode === "login" ? "Sign In" : "Sign Up"}</PageTitle>
-      <Paper sx={{ maxWidth: 400, mx: "auto", padding: 2 }}>
-        <Box sx={{ marginBottom: 1 }}>
-          <img src={"/assets/title.png"} alt={"Anywhere Fitness"} />
+    <Box
+      sx={{
+        display: { md: "grid" },
+        gridTemplateColumns: "1fr 1fr",
+        minHeight: { md: "calc(100dvh - var(--header-height) - var(--bottom-inset))" },
+      }}
+    >
+      <Box
+        sx={{
+          bgcolor: BRAND_COLOR,
+          color: "#fff",
+          display: "flex",
+          flexDirection: "column",
+          gap: 4,
+          justifyContent: "center",
+          paddingBottom: { xs: 2.5, md: 6 },
+          paddingTop: { xs: 1, md: 6 },
+          paddingInline: { xs: 2, sm: 4, md: 8 },
+        }}
+      >
+        <Box
+          component={"img"}
+          src={"/android-chrome-512x512.png"}
+          alt={""}
+          // The header already shows the logo where the panel is short.
+          sx={{ display: { xs: "none", md: "block" }, height: 200, width: 200 }}
+        />
+        <Typography
+          sx={{
+            fontSize: { xs: "1.75rem", md: "3.5rem" },
+            fontStretch: "75%",
+            fontWeight: 800,
+            lineHeight: 1.05,
+            maxWidth: { xs: 320, md: 520 },
+          }}
+        >
+          A fitness community with simple workout tracking
+        </Typography>
+      </Box>
+      <Box
+        component={"form"}
+        // A new form for each mode keeps a password manager from filling the wrong fields.
+        key={mode}
+        onSubmit={handleSubmit}
+        sx={{ alignSelf: "center", marginInline: "auto", maxWidth: 480, padding: { xs: 2, sm: 4 }, width: "100%" }}
+      >
+        <Typography variant={"h1"} sx={{ marginBlock: { xs: 1, md: 0 }, marginBottom: "20px !important" }}>
+          {registering ? "Create Your Account" : "Sign In"}
+        </Typography>
+        <Stack spacing={2}>
+          {registering && (
+            <TextField
+              label={"Name"}
+              name={"name"}
+              autoComplete={"name"}
+              helperText={"Shown on everything you post."}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.name } }}
+              required
+            />
+          )}
+          <TextField
+            label={"Username"}
+            name={"username"}
+            autoComplete={"username"}
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            slotProps={{
+              htmlInput: {
+                autoCapitalize: "none",
+                autoCorrect: "off",
+                maxLength: TEXT_LIMITS.username,
+                spellCheck: false,
+              },
+            }}
+            required
+          />
+          {registering && (
+            <TextField
+              label={"Email"}
+              name={"email"}
+              type={"email"}
+              autoComplete={"email"}
+              helperText={"Only you can see this."}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.email } }}
+              required
+            />
+          )}
+          <PasswordField
+            label={"Password"}
+            name={"password"}
+            autoComplete={registering ? "new-password" : "current-password"}
+            helperText={registering && "Use at least eight characters."}
+            minLength={registering ? 8 : undefined}
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              setMismatch(false);
+            }}
+          />
+          {registering && (
+            <PasswordField
+              label={"Confirm Password"}
+              name={"confirm-password"}
+              autoComplete={"new-password"}
+              error={mismatch}
+              helperText={mismatch && "The passwords do not match."}
+              minLength={8}
+              value={confirmPassword}
+              onChange={(event) => {
+                setConfirmPassword(event.target.value);
+                setMismatch(false);
+              }}
+            />
+          )}
+          {error && <Alert severity={"error"}>{error}</Alert>}
+          <Button type={"submit"} variant={"contained"} size={"large"} loading={pending} sx={{ minHeight: 56 }}>
+            {registering ? "Create Account" : "Sign In"}
+          </Button>
+        </Stack>
+        <Box
+          sx={{
+            alignItems: "center",
+            borderTop: 1,
+            borderColor: "divider",
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            marginTop: 3,
+            paddingTop: 1.5,
+          }}
+        >
+          <Typography>{registering ? "Already have an account?" : "New to Anywhere Fitness?"}</Typography>
+          <Button type={"button"} disabled={pending} onClick={handleMode} sx={{ marginRight: -1.5 }}>
+            {registering ? "Sign In" : "Create Account"}
+          </Button>
         </Box>
-        {error && (
-          <Alert severity={"error"} sx={{ marginBottom: 2 }}>
-            {error}
-          </Alert>
-        )}
-        {mode === "login" ? (
-          <Box component={"form"} key={"login"} onSubmit={handleLogin}>
-            <Stack spacing={2}>
-              <TextField
-                label={"Username"}
-                name={"username"}
-                type={"text"}
-                autoComplete={"username"}
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                slotProps={{ htmlInput: { autoCapitalize: "none" } }}
-                required
-              />
-              <TextField
-                label={"Password"}
-                name={"password"}
-                type={"password"}
-                autoComplete={"current-password"}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
-              />
-            </Stack>
-            <Box
-              sx={{
-                display: "flex",
-                marginTop: 2,
-                gap: 1,
-                "&>*": { flexGrow: 1 },
-              }}
-            >
-              <Button type={"submit"} variant={"contained"} loading={pending}>
-                Sign In
-              </Button>
-              <Button type={"button"} variant={"outlined"} disabled={pending} onClick={() => handleMode("register")}>
-                Sign Up
-              </Button>
-            </Box>
-          </Box>
-        ) : (
-          <Box component={"form"} key={"register"} onSubmit={handleRegister}>
-            <Stack spacing={2}>
-              <TextField
-                label={"Name"}
-                name={"name"}
-                type={"text"}
-                autoComplete={"name"}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.name } }}
-                required
-              />
-              <TextField
-                label={"Username"}
-                name={"username"}
-                type={"text"}
-                autoComplete={"username"}
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                slotProps={{ htmlInput: { autoCapitalize: "none", maxLength: TEXT_LIMITS.username } }}
-                required
-              />
-              <TextField
-                label={"Email"}
-                name={"email"}
-                type={"email"}
-                autoComplete={"email"}
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.email } }}
-                required
-              />
-              <TextField
-                label={"Password"}
-                name={"password"}
-                type={"password"}
-                autoComplete={"new-password"}
-                helperText={"Use at least eight characters."}
-                value={password}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                  setMismatch(false);
-                }}
-                slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.password, minLength: 8 } }}
-                required
-              />
-              <TextField
-                label={"Confirm Password"}
-                name={"confirm-password"}
-                type={"password"}
-                autoComplete={"new-password"}
-                error={mismatch}
-                helperText={mismatch && "The passwords do not match."}
-                value={confirmPassword}
-                onChange={(event) => {
-                  setConfirmPassword(event.target.value);
-                  setMismatch(false);
-                }}
-                slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.password, minLength: 8 } }}
-                required
-              />
-            </Stack>
-            <Box
-              sx={{
-                display: "flex",
-                marginTop: 2,
-                gap: 1,
-                "&>*": { flexGrow: 1 },
-              }}
-            >
-              <Button type={"button"} variant={"outlined"} disabled={pending} onClick={() => handleMode("login")}>
-                Sign In
-              </Button>
-              <Button type={"submit"} variant={"contained"} loading={pending}>
-                Sign Up
-              </Button>
-            </Box>
-          </Box>
-        )}
-      </Paper>
-    </Container>
+      </Box>
+    </Box>
+  );
+}
+
+type PasswordFieldProps = ComponentProps<typeof TextField> & { minLength?: number };
+
+/** A password that can be shown, since typing one blind on a phone goes wrong. */
+function PasswordField({ minLength, ...props }: PasswordFieldProps) {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <TextField
+      {...props}
+      type={visible ? "text" : "password"}
+      slotProps={{
+        htmlInput: { autoCapitalize: "none", maxLength: TEXT_LIMITS.password, minLength, spellCheck: false },
+        input: {
+          endAdornment: (
+            <InputAdornment position={"end"}>
+              <IconButton
+                aria-label={`Show ${props.label as string}`}
+                aria-pressed={visible}
+                edge={"end"}
+                onClick={() => setVisible((visible) => !visible)}
+              >
+                {visible ? <VisibilityOff /> : <Visibility />}
+              </IconButton>
+            </InputAdornment>
+          ),
+        },
+      }}
+      required
+    />
   );
 }

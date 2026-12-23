@@ -7,6 +7,8 @@ type ConfirmDialogProps = {
   title: string;
   description: string;
   action: string;
+  /** Colors the action as one that deletes something. */
+  destructive?: boolean;
   onConfirm: () => Promise<unknown>;
   onClose: () => void;
 };
@@ -44,10 +46,15 @@ export default function ConfirmDialog(props: ConfirmDialogProps) {
         )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleClose} disabled={pending}>
+        <Button variant={"outlined"} onClick={handleClose} disabled={pending}>
           Cancel
         </Button>
-        <Button color={"error"} variant={"contained"} onClick={handleConfirm} loading={pending}>
+        <Button
+          color={props.destructive ? "error" : "primary"}
+          variant={"contained"}
+          onClick={handleConfirm}
+          loading={pending}
+        >
           {props.action}
         </Button>
       </DialogActions>

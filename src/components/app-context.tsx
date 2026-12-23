@@ -1,7 +1,7 @@
 import { Alert, Snackbar } from "@mui/material";
-import { createContext, type ReactNode, useContext, useState } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 
-import { type User } from "#/lib/database";
+import { onSessionEnd, type User } from "#/lib/database";
 
 type Severity = "error" | "info" | "success";
 
@@ -31,6 +31,13 @@ export default function AppContextProvider(props: { children: ReactNode }) {
     setNoticeOpen(true);
   };
 
+  useEffect(() => {
+    onSessionEnd(() => {
+      setUser(undefined);
+      notify("Your session has ended. Sign in again to continue.");
+    });
+  }, []);
+
   return (
     <AppContext.Provider
       value={{
@@ -44,7 +51,11 @@ export default function AppContextProvider(props: { children: ReactNode }) {
         open={noticeOpen}
         autoHideDuration={5000}
         onClose={(_, reason) => reason !== "clickaway" && setNoticeOpen(false)}
-        sx={{ bottom: { xs: 100, sm: 52 } }}
+        // Under the header on phones, where dialogs and the page's action take the bottom.
+        sx={{
+          bottom: { xs: "auto", sm: "calc(var(--bottom-inset) + 24px)" },
+          top: { xs: "calc(var(--header-height) + 8px)", sm: "auto" },
+        }}
       >
         <Alert severity={notice.severity} variant={"filled"} onClose={() => setNoticeOpen(false)}>
           {notice.message}

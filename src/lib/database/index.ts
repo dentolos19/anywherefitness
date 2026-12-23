@@ -10,6 +10,9 @@ export type User = {
 
 type PublicUser = Omit<User, "email">;
 
+/** One page of a list from new to old. `more` tells whether older items remain. */
+export type Page<T> = { items: T[]; more: boolean };
+
 export type Post = {
   author: string;
   cover: string;
@@ -36,12 +39,21 @@ export type Profile = {
   workouts?: Workout[];
 };
 
+let handleSessionEnd = () => {};
+
+/** Sets what happens when the server no longer accepts the visitor's session. */
+export function onSessionEnd(handler: () => void) {
+  handleSessionEnd = handler;
+}
+
 async function request<T>(url: string, options?: RequestInit) {
   const response = await fetch(url, options).catch(() => {
     throw new Error("The server could not be reached. Check your connection and try again.");
   });
 
   if (!response.ok) {
+    // Signing in with a wrong password answers 401 too, without a session to end.
+    if (response.status === 401 && !url.startsWith("/api/auth/")) handleSessionEnd();
     const body = (await response.json().catch(() => undefined)) as { error?: string } | undefined;
     throw new Error(body?.error || `Request failed with status ${response.status}.`);
   }
@@ -92,9 +104,11 @@ export function deletePost(id: string) {
   return request<void>(`/api/posts/${id}`, { method: "DELETE" });
 }
 
-export function getPosts() {
-  return request<{ items: Post[] }>("/api/posts");
-}
+/** Loads a page of a list that starts after `last`, or from the newest item. */
+const getPage = <T extends { created: string; id: string }>(url: string, last?: T) =>
+  request<Page<T>>(last ? `${url}?before=${encodeURIComponent(`${last.created},${last.id}`)}` : url);
+
+export const getPosts = (last?: Post) => getPage("/api/posts", last);
 
 export function createAdvertisement(data: { description: string; title: string }) {
   return request<Advertisement>("/api/advertisements", {
@@ -108,9 +122,7 @@ export function deleteAdvertisement(id: string) {
   return request<void>(`/api/advertisements/${id}`, { method: "DELETE" });
 }
 
-export function getAdvertisements() {
-  return request<{ items: Advertisement[] }>("/api/advertisements");
-}
+export const getAdvertisements = (last?: Advertisement) => getPage("/api/advertisements", last);
 
 export function getProfile(userId: string) {
   return request<Profile>(`/api/profile?userId=${encodeURIComponent(userId)}`);

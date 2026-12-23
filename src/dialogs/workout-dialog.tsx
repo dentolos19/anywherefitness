@@ -1,6 +1,8 @@
-import { Button, Stack, TextField } from "@mui/material";
+import { FormatListBulleted } from "@mui/icons-material";
+import { Box, Button, Stack, TextField } from "@mui/material";
 import { useState } from "react";
 
+import NumberField from "#/components/number-field";
 import { TEXT_LIMITS } from "#/lib/limits";
 import { type Workout } from "#/lib/types";
 
@@ -47,33 +49,50 @@ export default function WorkoutDialog(props: WorkoutDialogProps) {
       />
       <FormDialog
         open={props.open}
-        title={"Workout Manager"}
-        description={"Record your workout here."}
-        action={"Save Changes"}
+        title={props.data ? "Edit Workout" : "New Workout"}
+        action={props.data ? "Save Changes" : "Add Workout"}
         maxWidth={"sm"}
         onOpen={handleOpen}
         onSubmit={() => props.onSave({ name, category, notes, reps, sets, startTime, endTime })}
         onClose={props.onClose}
       >
-        <Stack spacing={1}>
+        <Button variant={"outlined"} startIcon={<FormatListBulleted />} onClick={() => setDialogOpen(true)}>
+          Choose From Exercises
+        </Button>
+        <TextField
+          type={"text"}
+          label={"Name"}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.title } }}
+          required
+        />
+        <TextField
+          type={"text"}
+          label={"Category"}
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.title } }}
+        />
+        <Box sx={{ columnGap: 2, display: "flex", flexWrap: "wrap", rowGap: 2 }}>
+          <NumberField label={"Sets"} value={sets} onChange={setSets} />
+          <NumberField label={"Reps"} value={reps} onChange={setReps} />
+        </Box>
+        <Stack direction={"row"} spacing={1.5}>
           <TextField
-            type={"text"}
-            label={"Name"}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.title } }}
-            required
+            type={"time"}
+            label={"Start Time"}
+            value={startTime}
+            onChange={(e) => setStartTime(e.target.value)}
+            slotProps={{ inputLabel: { shrink: true } }}
           />
           <TextField
-            type={"text"}
-            label={"Category"}
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.title } }}
+            type={"time"}
+            label={"End Time"}
+            value={endTime}
+            onChange={(e) => setEndTime(e.target.value)}
+            slotProps={{ inputLabel: { shrink: true } }}
           />
-          <Button variant={"outlined"} onClick={() => setDialogOpen(true)}>
-            Select Exercise
-          </Button>
         </Stack>
         <TextField
           type={"text"}
@@ -81,39 +100,8 @@ export default function WorkoutDialog(props: WorkoutDialogProps) {
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.description } }}
+          minRows={2}
           multiline
-        />
-        <TextField
-          type={"number"}
-          label={"Reps"}
-          value={reps}
-          onChange={(e) => setReps(Number(e.target.value))}
-          slotProps={{
-            htmlInput: { min: 0 },
-          }}
-        />
-        <TextField
-          type={"number"}
-          label={"Sets"}
-          value={sets}
-          onChange={(e) => setSets(Number(e.target.value))}
-          slotProps={{
-            htmlInput: { min: 0 },
-          }}
-        />
-        <TextField
-          type={"time"}
-          label={"Start Time"}
-          value={startTime}
-          onChange={(e) => setStartTime(e.target.value)}
-          slotProps={{ inputLabel: { shrink: true } }}
-        />
-        <TextField
-          type={"time"}
-          label={"End Time"}
-          value={endTime}
-          onChange={(e) => setEndTime(e.target.value)}
-          slotProps={{ inputLabel: { shrink: true } }}
         />
       </FormDialog>
     </>

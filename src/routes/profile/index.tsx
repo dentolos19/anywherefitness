@@ -1,88 +1,95 @@
-import { Edit } from "@mui/icons-material";
-import { Avatar, Box, Button, Container, Divider, Fab, Paper, Stack, Tab, Tabs, Typography } from "@mui/material";
+import { ChevronRight, EmojiEvents, FitnessCenter, Flag, Info, Settings } from "@mui/icons-material";
+import { Box, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Tab, Tabs, Typography } from "@mui/material";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { useApp } from "#/components/app-context";
-import { getFileUrl } from "#/lib/database";
+import Page, { Section } from "#/components/page";
+import UserAvatar from "#/components/user-avatar";
+import { createHead } from "#/lib/head";
 
-export const Route = createFileRoute("/profile/")({ component: Page });
+const links = [
+  { icon: <Flag />, label: "Goals", url: "/profile/goals" },
+  { icon: <FitnessCenter />, label: "Gym Workouts", url: "/track/gym" },
+  { icon: <EmojiEvents />, label: "Achievements", url: "/profile/achievements" },
+  { icon: <Settings />, label: "Settings", url: "/settings" },
+  { icon: <Info />, label: "About", url: "/about" },
+] as const;
 
-function Page() {
+export const Route = createFileRoute("/profile/")({ component: Profile, head: createHead("Profile") });
+
+function Profile() {
   const { user } = useApp();
   const [range, setRange] = useState<"weekly" | "monthly" | "yearly">("weekly");
 
   return (
-    <Container sx={{ my: 2 }}>
-      <Stack spacing={1} sx={{ maxWidth: 600, mx: "auto" }}>
-        <Paper sx={{ display: "flex", padding: 2, flexDirection: "column", gap: 2 }}>
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 2,
-            }}
-          >
-            <Avatar alt={""} src={user?.avatar && getFileUrl(user.avatar)} sx={{ width: 100, height: 100 }} />
-            <Box>
-              <Typography variant={"h5"} component={"h1"} sx={{ overflowWrap: "anywhere" }}>
-                {user?.name}
-              </Typography>
-              <Typography color={"text.secondary"}>Rookie</Typography>
-            </Box>
+    <Page title={"Profile"}>
+      <Section>
+        <Box sx={{ alignItems: "center", display: "flex", gap: 2, padding: 2 }}>
+          <UserAvatar user={user} size={88} />
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant={"h2"} sx={{ fontSize: "1.75rem", overflowWrap: "anywhere" }}>
+              {user?.name}
+            </Typography>
+            <Typography color={"textSecondary"} sx={{ overflowWrap: "anywhere" }}>
+              {user?.username}
+            </Typography>
+            <Typography color={"textSecondary"}>Rookie</Typography>
           </Box>
-        </Paper>
-        <Paper>
-          <Tabs aria-label={"Statistics Range"} value={range} centered onChange={(_, value) => setRange(value)}>
-            <Tab label={"Weekly"} value={"weekly"} />
-            <Tab label={"Monthly"} value={"monthly"} />
-            <Tab label={"Yearly"} value={"yearly"} />
-          </Tabs>
-          <Box
-            sx={{
-              display: "flex",
-              height: 100,
-              alignItems: "center",
-              justifyContent: "space-evenly",
-            }}
-          >
-            <Box sx={{ textAlign: "center" }}>
-              <Typography>Avg. Distance</Typography>
-              <Typography variant={"h5"} component={"p"}>
-                0
-              </Typography>
-            </Box>
-            <Box sx={{ textAlign: "center" }}>
-              <Typography>Avg. Time</Typography>
-              <Typography variant={"h5"} component={"p"}>
-                0
-              </Typography>
-            </Box>
+        </Box>
+      </Section>
+      <Section>
+        <List disablePadding>
+          {links.map((link, index) => (
+            <ListItem key={link.url} disablePadding divider={index < links.length - 1}>
+              <ListItemButton component={Link} to={link.url} sx={{ minHeight: 64 }}>
+                <ListItemIcon sx={{ color: "primary.main", minWidth: 44 }}>{link.icon}</ListItemIcon>
+                <ListItemText
+                  primary={link.label}
+                  slotProps={{ primary: { sx: { fontSize: "1.0625rem", fontWeight: 700 } } }}
+                />
+                <ChevronRight color={"action"} />
+              </ListItemButton>
+            </ListItem>
+          ))}
+        </List>
+      </Section>
+      <Section label={"Statistics"}>
+        <Tabs
+          aria-label={"Statistics Range"}
+          value={range}
+          variant={"fullWidth"}
+          onChange={(_, value) => setRange(value)}
+        >
+          {(["weekly", "monthly", "yearly"] as const).map((value) => (
+            <Tab
+              key={value}
+              id={`statistics-${value}`}
+              aria-controls={"statistics"}
+              label={{ monthly: "Monthly", weekly: "Weekly", yearly: "Yearly" }[value]}
+              value={value}
+              sx={{ minHeight: 56 }}
+            />
+          ))}
+        </Tabs>
+        <Box role={"tabpanel"} id={"statistics"} aria-labelledby={`statistics-${range}`} sx={{ padding: 2 }}>
+          <Box component={"dl"} sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", margin: 0 }}>
+            {["Average Distance", "Average Time"].map((label) => (
+              <Box key={label} sx={{ display: "flex", flexDirection: "column-reverse" }}>
+                <Typography component={"dt"} color={"textSecondary"}>
+                  {label}
+                </Typography>
+                <Typography component={"dd"} variant={"h1"} sx={{ margin: 0 }}>
+                  0
+                </Typography>
+              </Box>
+            ))}
           </Box>
-        </Paper>
-        <Paper>
-          <Box sx={{ display: "grid", height: 100, placeItems: "center" }}>
-            <Button component={Link} to={"/profile/achievements"}>
-              Achievements
-            </Button>
-          </Box>
-          <Divider />
-          <Box sx={{ display: "grid", height: 100, placeItems: "center" }}>
-            <Button component={Link} to={"/profile/goals"}>
-              Goals
-            </Button>
-          </Box>
-        </Paper>
-      </Stack>
-      <Fab
-        aria-label={"Edit Account"}
-        component={Link}
-        to={"/settings"}
-        sx={{ position: "fixed", bottom: { xs: 108, sm: 58 }, right: 30 }}
-      >
-        <Edit />
-      </Fab>
-    </Container>
+          <Typography color={"textSecondary"} sx={{ marginTop: 2 }}>
+            Distance and time are not recorded yet.
+          </Typography>
+        </Box>
+      </Section>
+    </Page>
   );
 }

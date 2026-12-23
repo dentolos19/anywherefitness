@@ -29,6 +29,11 @@ export default function MapView() {
 
         maplibre.setWorkerUrl(worker.default);
         map = new maplibre.Map({
+          // Stays open at every width. By default it folds away on phones once the map moves.
+          attributionControl: {
+            compact: false,
+            customAttribution: '<a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre</a>',
+          },
           center,
           container,
           style,
@@ -64,7 +69,15 @@ export default function MapView() {
     <Box sx={{ height: "100%", position: "relative", width: "100%" }}>
       <Box ref={containerRef} sx={{ height: "100%", width: "100%" }} />
       {failed && (
-        <Box sx={{ left: 16, maxWidth: 420, mx: "auto", position: "absolute", right: 64, top: 16 }}>
+        <Box // Beside the panel that covers the map's left side on larger screens.
+          sx={{
+            left: { xs: 0, sm: 372 },
+            maxWidth: 420,
+            position: "absolute",
+            right: { xs: 56, sm: 72 },
+            top: 16,
+          }}
+        >
           <LoadError onRetry={handleRetry}>The map could not be loaded.</LoadError>
         </Box>
       )}

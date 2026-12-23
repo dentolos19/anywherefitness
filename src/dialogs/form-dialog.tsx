@@ -6,7 +6,7 @@ import { useAction } from "#/lib/hooks";
 type FormDialogProps = {
   open: boolean;
   title: string;
-  description: string;
+  description?: string;
   action: string;
   children: ReactNode;
   maxWidth?: "sm" | "xs";
@@ -29,6 +29,11 @@ export default function FormDialog(props: FormDialogProps) {
     if (!pending) props.onClose();
   };
 
+  // A tap beside the dialog is easy to make by accident, and would throw away what was typed.
+  const handleDismiss = (_: unknown, reason: string) => {
+    if (reason !== "backdropClick") handleClose();
+  };
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     void run(async () => {
@@ -42,7 +47,7 @@ export default function FormDialog(props: FormDialogProps) {
       component={"form"}
       open={props.open}
       onSubmit={handleSubmit}
-      onClose={handleClose}
+      onClose={handleDismiss}
       maxWidth={props.maxWidth ?? "xs"}
       aria-labelledby={titleId}
       slotProps={{ transition: { onEnter: handleOpen } }}
@@ -50,18 +55,19 @@ export default function FormDialog(props: FormDialogProps) {
     >
       <DialogTitle id={titleId}>{props.title}</DialogTitle>
       <DialogContent>
-        <Stack spacing={2}>
-          <Typography>{props.description}</Typography>
+        {/* Leaves room for the label of the first field, which sits on its outline. */}
+        <Stack spacing={2} sx={{ paddingTop: 1 }}>
+          {props.description && <Typography color={"textSecondary"}>{props.description}</Typography>}
           {props.children}
         </Stack>
       </DialogContent>
       {error && (
-        <Alert severity={"error"} sx={{ mx: 3 }}>
+        <Alert severity={"error"} sx={{ marginInline: { xs: 2, sm: 3 } }}>
           {error}
         </Alert>
       )}
       <DialogActions>
-        <Button type={"button"} onClick={handleClose} disabled={pending}>
+        <Button type={"button"} variant={"outlined"} onClick={handleClose} disabled={pending}>
           Cancel
         </Button>
         <Button type={"submit"} variant={"contained"} loading={pending}>

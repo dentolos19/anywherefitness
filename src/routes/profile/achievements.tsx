@@ -1,7 +1,9 @@
-import { Box, Container, Paper, Stack, Tooltip, Typography } from "@mui/material";
+import { Lock } from "@mui/icons-material";
+import { Box, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 
-import PageTitle from "#/components/page-title";
+import Page, { Section } from "#/components/page";
+import { createHead } from "#/lib/head";
 
 const sections = [
   {
@@ -23,7 +25,7 @@ const sections = [
     title: "Sports",
     achievements: [
       {
-        name: "Played 10 games of soccer",
+        name: "Play 10 Games of Soccer",
         unlocked: true,
         iconUrl: "/assets/goal.png",
       },
@@ -38,12 +40,12 @@ const sections = [
     title: "Activities",
     achievements: [
       {
-        name: "Walk 100,000 steps",
+        name: "Walk 100,000 Steps",
         unlocked: true,
         iconUrl: "/assets/100.png",
       },
       {
-        name: "Complete 100 Reps In Under 10 Seconds",
+        name: "Complete 100 Reps in Under 10 Seconds",
         unlocked: false,
         iconUrl: "/assets/time.png",
       },
@@ -53,7 +55,7 @@ const sections = [
         iconUrl: "/assets/boots.png",
       },
       {
-        name: "Slay A Dinosaur",
+        name: "Slay a Dinosaur",
         unlocked: true,
         iconUrl: "/assets/dinosaur.png",
       },
@@ -61,45 +63,66 @@ const sections = [
   },
 ];
 
-export const Route = createFileRoute("/profile/achievements")({ component: Page });
+export const Route = createFileRoute("/profile/achievements")({
+  component: Achievements,
+  head: createHead("Achievements"),
+});
 
-function Page() {
+function Achievements() {
   return (
-    <Container sx={{ my: 2 }}>
-      <PageTitle>Achievements</PageTitle>
-      <Stack
-        spacing={1}
-        sx={{
-          maxWidth: 600,
-          mx: "auto",
-        }}
-      >
-        {sections.map((section) => (
-          <Paper key={section.title} sx={{ p: 2 }}>
-            <Typography variant={"h5"} component={"h2"} gutterBottom>
-              {section.title}
-            </Typography>
-            <Stack direction={"row"} sx={{ flexWrap: "wrap", justifyContent: "space-evenly" }}>
-              {section.achievements.map((item) => {
-                const label = item.unlocked ? item.name : `${item.name} (Locked)`;
-                return (
-                  <Tooltip key={item.name} title={label}>
-                    <Box
-                      sx={{
-                        width: 100,
-                        height: 100,
-                        opacity: item.unlocked ? 1 : 0.5,
-                      }}
-                    >
-                      <img src={item.iconUrl} alt={label} />
-                    </Box>
-                  </Tooltip>
-                );
-              })}
-            </Stack>
-          </Paper>
-        ))}
-      </Stack>
-    </Container>
+    <Page title={"Achievements"} parent={"/profile"}>
+      <Typography color={"textSecondary"} sx={{ marginBottom: 2, paddingInline: 2 }}>
+        These are samples. Your activity does not unlock them yet.
+      </Typography>
+      {sections.map((section) => (
+        <Section key={section.title} label={section.title} padded>
+          <Typography variant={"h2"} sx={{ marginBottom: 2 }}>
+            {section.title}
+          </Typography>
+          <Box
+            component={"ul"}
+            sx={{
+              columnGap: 2,
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(136px, 1fr))",
+              listStyle: "none",
+              margin: 0,
+              padding: 0,
+              rowGap: 3,
+            }}
+          >
+            {section.achievements.map((item) => (
+              <Box component={"li"} key={item.name} sx={{ textAlign: "center" }}>
+                <Box
+                  component={"img"}
+                  src={item.iconUrl}
+                  alt={""}
+                  sx={{
+                    aspectRatio: "1",
+                    bgcolor: "#fff",
+                    borderRadius: "50%",
+                    display: "block",
+                    filter: item.unlocked ? undefined : "grayscale(1)",
+                    marginInline: "auto",
+                    marginBottom: 1,
+                    opacity: item.unlocked ? 1 : 0.55,
+                    width: 88,
+                  }}
+                />
+                <Typography sx={{ fontWeight: 700, lineHeight: 1.3 }}>{item.name}</Typography>
+                <Typography
+                  variant={"body2"}
+                  color={"textSecondary"}
+                  sx={{ alignItems: "center", display: "inline-flex", gap: 0.5, marginTop: 0.5 }}
+                >
+                  {!item.unlocked && <Lock sx={{ fontSize: 16 }} />}
+                  {item.unlocked ? "Unlocked" : "Locked"}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
+        </Section>
+      ))}
+    </Page>
   );
 }

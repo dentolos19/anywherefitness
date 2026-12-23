@@ -1,16 +1,17 @@
-import { Button, Container, Typography } from "@mui/material";
+import { Button, Typography } from "@mui/material";
 import { Link } from "@tanstack/react-router";
+
+import Page from "#/components/page";
 
 export default function NotFound() {
   return (
-    <Container sx={{ marginTop: 4, textAlign: "center" }}>
-      <Typography variant={"h5"} component={"h1"} gutterBottom>
-        Page Not Found
+    <Page title={"Page Not Found"}>
+      <Typography sx={{ marginBottom: 3, paddingInline: 2 }}>
+        This address does not lead anywhere. The page may have moved, or the link may be mistyped.
       </Typography>
-      <Typography gutterBottom>The page you are looking for does not exist.</Typography>
-      <Button component={Link} to={"/"} variant={"contained"} sx={{ marginTop: 2 }}>
-        Home
+      <Button component={Link} to={"/"} variant={"contained"} sx={{ marginInline: 2 }}>
+        Go to Home
       </Button>
-    </Container>
+    </Page>
   );
 }

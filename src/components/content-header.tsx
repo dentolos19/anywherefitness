@@ -1,10 +1,11 @@
 import { Delete, Edit, MoreVert } from "@mui/icons-material";
-import { Avatar, CardHeader, IconButton, ListItemIcon, ListItemText, Menu, MenuItem } from "@mui/material";
+import { Box, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Typography } from "@mui/material";
 import { useState } from "react";
 
 import { useApp } from "#/components/app-context";
+import UserAvatar from "#/components/user-avatar";
 import ConfirmDialog from "#/dialogs/confirm-dialog";
-import { getFileUrl, type Post } from "#/lib/database";
+import { type Post } from "#/lib/database";
 import { formatDateTime } from "#/lib/format";
 
 type ContentHeaderProps = {
@@ -31,49 +32,56 @@ export default function ContentHeader(props: ContentHeaderProps) {
     setConfirming(true);
   };
 
+  const handleConfirm = async () => {
+    await props.onDelete();
+    notify(`${props.kind} deleted.`, "success");
+  };
+
   return (
-    <>
-      <CardHeader
-        avatar={<Avatar alt={""} src={author.avatar && getFileUrl(author.avatar)} />}
-        title={author.name}
-        subheader={<time dateTime={props.record.created}>{formatDateTime(props.record.created)}</time>}
-        action={
-          props.record.author === user?.id && (
-            <>
-              <IconButton
-                aria-label={`${props.kind} Options`}
-                aria-haspopup={"menu"}
-                aria-expanded={anchor !== undefined}
-                onClick={(event) => setAnchor(event.currentTarget)}
-              >
-                <MoreVert />
-              </IconButton>
-              <Menu open={anchor !== undefined} anchorEl={anchor} onClose={() => setAnchor(undefined)}>
-                <MenuItem onClick={handleEdit}>
-                  <ListItemIcon>
-                    <Edit />
-                  </ListItemIcon>
-                  <ListItemText>Edit</ListItemText>
-                </MenuItem>
-                <MenuItem onClick={handleDelete}>
-                  <ListItemIcon>
-                    <Delete />
-                  </ListItemIcon>
-                  <ListItemText>Delete</ListItemText>
-                </MenuItem>
-              </Menu>
-            </>
-          )
-        }
-      />
+    <Box sx={{ alignItems: "center", display: "flex", gap: 1.5, paddingBlock: 1.5, paddingInline: 2 }}>
+      <UserAvatar user={author} size={44} />
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography sx={{ fontWeight: 700, lineHeight: 1.3, overflowWrap: "anywhere" }}>{author.name}</Typography>
+        <Typography variant={"body2"} color={"textSecondary"}>
+          <time dateTime={props.record.created}>{formatDateTime(props.record.created)}</time>
+        </Typography>
+      </Box>
+      {props.record.author === user?.id && (
+        <>
+          <IconButton
+            aria-label={`${props.kind} Options`}
+            aria-haspopup={"menu"}
+            aria-expanded={anchor !== undefined}
+            edge={"end"}
+            onClick={(event) => setAnchor(event.currentTarget)}
+          >
+            <MoreVert />
+          </IconButton>
+          <Menu open={anchor !== undefined} anchorEl={anchor} onClose={() => setAnchor(undefined)}>
+            <MenuItem onClick={handleEdit}>
+              <ListItemIcon>
+                <Edit />
+              </ListItemIcon>
+              <ListItemText>Edit</ListItemText>
+            </MenuItem>
+            <MenuItem onClick={handleDelete}>
+              <ListItemIcon>
+                <Delete />
+              </ListItemIcon>
+              <ListItemText>Delete</ListItemText>
+            </MenuItem>
+          </Menu>
+        </>
+      )}
       <ConfirmDialog
         open={confirming}
         title={`Delete ${props.kind}?`}
         description={"It will be removed for everyone. This cannot be undone."}
         action={"Delete"}
-        onConfirm={props.onDelete}
+        destructive
+        onConfirm={handleConfirm}
         onClose={() => setConfirming(false)}
       />
-    </>
+    </Box>
   );
 }

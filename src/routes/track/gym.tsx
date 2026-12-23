@@ -1,31 +1,22 @@
-import { Add, Delete, FitnessCenter, MonitorHeart } from "@mui/icons-material";
-import {
-  Box,
-  Container,
-  IconButton,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  Paper,
-  SpeedDial,
-  SpeedDialAction,
-} from "@mui/material";
+import { Add, DeleteOutlined, FitnessCenter, Timer } from "@mui/icons-material";
+import { Box, Button, IconButton, List, ListItem, ListItemButton, Tooltip, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { useApp } from "#/components/app-context";
 import { EmptyState, ListSkeleton, LoadError } from "#/components/data-states";
-import PageTitle from "#/components/page-title";
+import Page, { Section } from "#/components/page";
 import ConfirmDialog from "#/dialogs/confirm-dialog";
 import WorkoutDialog from "#/dialogs/workout-dialog";
 import { getProfile, updateProfile } from "#/lib/database";
+import { formatCount, formatTimeRange } from "#/lib/format";
+import { createHead } from "#/lib/head";
 import { useResource } from "#/lib/hooks";
 import { type Workout } from "#/lib/types";
 
-export const Route = createFileRoute("/track/gym")({ component: Page });
+export const Route = createFileRoute("/track/gym")({ component: Gym, head: createHead("Gym Workouts") });
 
-function Page() {
+function Gym() {
   const { notify, user } = useApp();
   const { data: profile, failed, reload, setData: setProfile } = useResource(() => getProfile(user?.id ?? ""));
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -45,97 +36,98 @@ function Page() {
 
   const handleDelete = () => save(workouts.filter((_, index) => index !== selected));
 
+  const openDialog = (index?: number) => {
+    setSelected(index);
+    setDialogOpen(true);
+  };
+
   return (
-    <>
-      <PageTitle>Gym Workouts</PageTitle>
+    <Page
+      title={"Gym Workouts"}
+      parent={"/track"}
+      action={profile && { icon: <Add />, label: "New Workout", onClick: () => openDialog() }}
+    >
       <WorkoutDialog open={dialogOpen} data={workout} onSave={handleSave} onClose={() => setDialogOpen(false)} />
       <ConfirmDialog
         open={confirming}
         title={"Delete Workout?"}
         description={"The workout and its notes will be removed from your list. This cannot be undone."}
         action={"Delete"}
+        destructive
         onConfirm={handleDelete}
         onClose={() => setConfirming(false)}
       />
-      <Container sx={{ my: 2 }}>
-        <Box sx={{ maxWidth: 500, mx: "auto" }}>
-          {profile ? (
-            workouts.length > 0 ? (
-              <List>
+      {profile ? (
+        <>
+          {workouts.length > 0 ? (
+            <Section>
+              <List disablePadding>
                 {workouts.map((item, index) => (
                   <ListItem
                     key={index}
+                    divider={index < workouts.length - 1}
                     secondaryAction={
-                      <IconButton
-                        aria-label={`Delete ${item.name}`}
-                        onClick={() => {
-                          setSelected(index);
-                          setConfirming(true);
-                        }}
-                      >
-                        <Delete />
-                      </IconButton>
+                      <Tooltip title={"Delete"}>
+                        <IconButton
+                          aria-label={`Delete ${item.name}`}
+                          edge={"end"}
+                          onClick={() => {
+                            setSelected(index);
+                            setConfirming(true);
+                          }}
+                        >
+                          <DeleteOutlined />
+                        </IconButton>
+                      </Tooltip>
                     }
                     disablePadding
                   >
-                    <Paper sx={{ width: "100%" }}>
-                      <ListItemButton
-                        onClick={() => {
-                          setSelected(index);
-                          setDialogOpen(true);
-                        }}
-                      >
-                        <ListItemText
-                          primary={item.name}
-                          secondary={item.category}
-                          sx={{ overflowWrap: "anywhere", paddingRight: 4 }}
-                        />
-                      </ListItemButton>
-                    </Paper>
+                    <ListItemButton sx={{ gap: 2, minHeight: 80 }} onClick={() => openDialog(index)}>
+                      <WorkoutText item={item} />
+                    </ListItemButton>
                   </ListItem>
                 ))}
               </List>
-            ) : (
-              <EmptyState title={"No workouts yet."}>Use the add button to record your first one.</EmptyState>
-            )
-          ) : failed ? (
-            <LoadError onRetry={reload}>Your workouts could not be loaded.</LoadError>
+            </Section>
           ) : (
-            <ListSkeleton height={64} label={"Loading Workouts"} />
+            <EmptyState icon={<FitnessCenter />} title={"No Workouts Yet"}>
+              Add an exercise with its sets and reps. Only you can see your workouts.
+            </EmptyState>
           )}
-        </Box>
-        {profile && (
-          <SpeedDial
-            ariaLabel={"Workout Actions"}
-            icon={<Add />}
-            sx={{ position: "fixed", bottom: { xs: 108, sm: 58 }, right: 30 }}
-          >
-            <SpeedDialAction
-              icon={<MonitorHeart />}
+          <Box sx={{ paddingInline: { xs: 1, sm: 0 } }}>
+            <Button
+              color={"inherit"}
+              startIcon={<Timer />}
+              sx={{ color: "text.secondary" }}
               onClick={() => notify("The rest timer is not available yet.")}
-              slotProps={{
-                tooltip: {
-                  title: "Rest",
-                  open: true,
-                },
-              }}
-            />
-            <SpeedDialAction
-              icon={<FitnessCenter />}
-              onClick={() => {
-                setSelected(undefined);
-                setDialogOpen(true);
-              }}
-              slotProps={{
-                tooltip: {
-                  title: "Workout",
-                  open: true,
-                },
-              }}
-            />
-          </SpeedDial>
-        )}
-      </Container>
+            >
+              Rest Timer
+            </Button>
+          </Box>
+        </>
+      ) : failed ? (
+        <LoadError onRetry={reload}>Your workouts could not be loaded.</LoadError>
+      ) : (
+        <ListSkeleton height={80} label={"Loading Workouts"} />
+      )}
+    </Page>
+  );
+}
+
+function WorkoutText({ item }: { item: Workout }) {
+  const details = [item.category, formatTimeRange(item.startTime, item.endTime)].filter(Boolean).join(", ");
+
+  return (
+    <>
+      <Box sx={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
+        <Typography sx={{ fontSize: "1.0625rem", fontWeight: 700 }}>{item.name}</Typography>
+        {details && <Typography color={"textSecondary"}>{details}</Typography>}
+      </Box>
+      <Typography
+        sx={{ fontSize: "1.375rem", fontStretch: "75%", fontWeight: 800, paddingRight: 1.5, whiteSpace: "nowrap" }}
+      >
+        {formatCount(item.sets, item.reps)}
+      </Typography>
     </>
   );
 }

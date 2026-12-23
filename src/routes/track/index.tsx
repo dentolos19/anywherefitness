@@ -1,105 +1,122 @@
-import { Add, FitnessCenter, MonitorHeart, MusicNote, PlayArrow } from "@mui/icons-material";
-import { Box, Chip, SpeedDial, SpeedDialAction } from "@mui/material";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ExpandMore, FitnessCenter, MonitorHeart, MusicNote, PlayArrow } from "@mui/icons-material";
+import { Box, Button, Typography } from "@mui/material";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import ActivityIcon from "#/components/activity-icon";
 import { useApp } from "#/components/app-context";
 import MapView from "#/components/map-view";
-import PageTitle from "#/components/page-title";
+import activities from "#/data/activities.json";
 import ActivitiesDialog from "#/dialogs/activities-dialog";
+import { createHead } from "#/lib/head";
 
-export const Route = createFileRoute("/track/")({ component: Page });
+type TrackSearch = { activity?: string };
 
-function Page() {
-  const navigate = useNavigate();
+export const Route = createFileRoute("/track/")({
+  component: Track,
+  head: createHead("Track"),
+  // Kept in the address, so the choice survives a reload and a visit to the gym page.
+  validateSearch: ({ activity }: Record<string, unknown>): TrackSearch =>
+    activities.some(({ name }) => name === activity && name !== "None") ? { activity: activity as string } : {},
+});
+
+const secondaryStyle = {
+  "& .MuiButton-startIcon": { margin: 0 },
+  flex: 1,
+  flexDirection: "column",
+  gap: 0.25,
+  lineHeight: 1.2,
+  minHeight: 64,
+  paddingInline: 1,
+};
+
+function Track() {
   const { notify } = useApp();
+  const { activity } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [open, setOpen] = useState(false);
 
-  const [activity, setActivity] = useState<string>();
-  const [activitiesDialogOpen, setActivitiesDialogOpen] = useState(false);
-
-  const handleGym = () => navigate({ to: "/track/gym" });
-  const handleActivities = () => setActivitiesDialogOpen(true);
-
-  const handleActivitiesDialogClose = (value: string | undefined) => {
-    setActivitiesDialogOpen(false);
-    if (!value) return;
-    setActivity(value);
+  const handleClose = (value: string | undefined) => {
+    setOpen(false);
+    if (value) void navigate({ replace: true, search: value === "None" ? {} : { activity: value } });
   };
 
   return (
-    <>
-      <PageTitle>Track</PageTitle>
-      <ActivitiesDialog open={activitiesDialogOpen} onClose={handleActivitiesDialogClose} />
-      <Box sx={{ height: "100%" }}>
-        <MapView />
-        {activity && activity !== "None" && (
-          <Chip
-            color={"primary"}
-            label={activity}
-            sx={{
-              boxShadow: 4,
-              fontWeight: 500,
-              left: "50%",
-              position: "fixed",
-              top: 100,
-              transform: "translate(-50%, 0)",
-              zIndex: 1500,
-            }}
-            variant={"filled"}
-          />
-        )}
-        {/* Raised on phones, where the map's attribution spans the full width below it. */}
-        <SpeedDial
-          ariaLabel={"Track Actions"}
-          icon={<Add />}
-          sx={{ position: "fixed", bottom: { xs: 152, sm: 58 }, left: 30 }}
-        >
-          <SpeedDialAction
-            icon={<MusicNote />}
-            onClick={() => notify("Music is not available yet.")}
-            slotProps={{
-              tooltip: {
-                title: "Music",
-                placement: "right",
-                open: true,
-              },
-            }}
-          />
-          <SpeedDialAction
-            icon={<MonitorHeart />}
-            onClick={() => notify("Heart rate monitoring is not available yet.")}
-            slotProps={{
-              tooltip: {
-                title: "HRM",
-                placement: "right",
-                open: true,
-              },
-            }}
-          />
-          <SpeedDialAction
-            icon={<FitnessCenter />}
-            onClick={handleGym}
-            slotProps={{
-              tooltip: {
-                title: "Gym",
-                placement: "right",
-                open: true,
-              },
-            }}
-          />
-          <SpeedDialAction
-            icon={<PlayArrow />}
-            onClick={handleActivities}
-            slotProps={{
-              tooltip: {
-                title: "Activities",
-                placement: "right",
-                open: true,
-              },
-            }}
-          />
-        </SpeedDial>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        minHeight: "calc(100dvh - var(--header-height) - var(--bottom-inset))",
+        position: "relative",
+      }}
+    >
+      <ActivitiesDialog open={open} selected={activity} onClose={handleClose} />
+      <Box sx={{ flex: 1, minHeight: 140, position: "relative" }}>
+        <Box sx={{ inset: 0, position: "absolute" }}>
+          <MapView />
+        </Box>
       </Box>
-    </>
+      <Box
+        component={"section"}
+        aria-labelledby={"track-title"}
+        sx={{
+          bgcolor: "background.paper",
+          borderRadius: { sm: 1 },
+          boxShadow: { sm: 6 },
+          left: { sm: 16 },
+          padding: 2,
+          position: { sm: "absolute" },
+          top: { sm: 16 },
+          width: { sm: 340 },
+        }}
+      >
+        <Typography variant={"h1"} id={"track-title"} sx={{ marginBottom: 1.5 }}>
+          Track
+        </Typography>
+        <Button
+          variant={activity ? "outlined" : "contained"}
+          size={"large"}
+          fullWidth
+          aria-haspopup={"dialog"}
+          aria-label={activity && `Activity: ${activity}. Change`}
+          startIcon={activity ? <ActivityIcon name={activity} /> : <PlayArrow />}
+          endIcon={activity && <ExpandMore />}
+          onClick={() => setOpen(true)}
+          sx={{
+            fontSize: "1.125rem",
+            minHeight: 60,
+            ...(activity && { "& .MuiButton-endIcon": { marginLeft: "auto" }, justifyContent: "flex-start" }),
+          }}
+        >
+          {activity ?? "Choose an Activity"}
+        </Button>
+        {activity && (
+          <Typography color={"textSecondary"} sx={{ marginTop: 1 }} role={"status"}>
+            Your route and time are not recorded yet.
+          </Typography>
+        )}
+        <Box sx={{ display: "flex", gap: 1, marginTop: 1.5 }}>
+          <Button component={Link} to={"/track/gym"} startIcon={<FitnessCenter />} sx={secondaryStyle}>
+            Gym
+          </Button>
+          <Button
+            color={"inherit"}
+            startIcon={<MonitorHeart />}
+            sx={{ ...secondaryStyle, color: "text.secondary" }}
+            onClick={() => notify("Heart rate monitoring is not available yet.")}
+          >
+            Heart Rate
+          </Button>
+          <Button
+            color={"inherit"}
+            startIcon={<MusicNote />}
+            sx={{ ...secondaryStyle, color: "text.secondary" }}
+            onClick={() => notify("Music is not available yet.")}
+          >
+            Music
+          </Button>
+        </Box>
+      </Box>
+    </Box>
   );
 }

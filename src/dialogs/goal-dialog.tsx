@@ -27,16 +27,16 @@ export default function GoalDialog(props: GoalDialogProps) {
   return (
     <FormDialog
       open={props.open}
-      title={"Goal Setting"}
-      description={"Describe what you are going to achieve."}
-      action={"Save Changes"}
+      title={props.data ? "Edit Goal" : "New Goal"}
+      action={props.data ? "Save Changes" : "Add Goal"}
       onOpen={handleOpen}
       onSubmit={() => props.onSave({ title, description, due: date })}
       onClose={props.onClose}
     >
       <TextField
         type={"text"}
-        label={"Title"}
+        label={"Goal"}
+        placeholder={"Run 5 km without stopping"}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.title } }}
@@ -44,15 +44,16 @@ export default function GoalDialog(props: GoalDialogProps) {
       />
       <TextField
         type={"text"}
-        label={"Description"}
+        label={"Notes"}
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.description } }}
+        minRows={2}
         multiline
       />
       <TextField
         type={"date"}
-        label={"Date"}
+        label={"Target Date"}
         value={date}
         onChange={(e) => setDate(e.target.value)}
         slotProps={{ inputLabel: { shrink: true } }}

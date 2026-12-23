@@ -23,8 +23,8 @@ export default function PostAdvertisementDialog(props: PostAdvertisementDialogPr
   return (
     <FormDialog
       open={props.open}
-      title={"Create An Advertisement"}
-      description={"Describe what you are going to do together with other people."}
+      title={"New Advertisement"}
+      description={"Invite others to train with you. Everyone with an account can see it, along with your name."}
       action={"Post"}
       onOpen={handleOpen}
       onSubmit={() => props.onPost({ title, description })}
@@ -33,6 +33,7 @@ export default function PostAdvertisementDialog(props: PostAdvertisementDialogPr
       <TextField
         type={"text"}
         label={"Title"}
+        placeholder={"Saturday easy run, 6 km"}
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.title } }}
@@ -41,7 +42,9 @@ export default function PostAdvertisementDialog(props: PostAdvertisementDialogPr
       <TextField
         type={"text"}
         label={"Description"}
+        helperText={"Say what, when, and where. Leave out your home address and phone number."}
         value={description}
+        minRows={3}
         multiline
         onChange={(event) => setDescription(event.target.value)}
         slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.description } }}

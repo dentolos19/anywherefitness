@@ -3,33 +3,48 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(tailwind);
 @import "tailwindcss/utilities.css" layer(utilities);
-@import "@fontsource-variable/roboto";
+@import "@fontsource-variable/roboto/wdth";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
-/* The concept notice stays on screen, so the page leaves room for it. */
+/* What stays pinned to the edges of the screen, so the rest can keep clear of it. */
 :root {
   --concept-notice-height: 1.75rem;
+  --header-height: 4rem;
+  --navigation-height: 4.25rem;
+  --bottom-inset: calc(var(--concept-notice-height) + var(--navigation-height));
+
+  scroll-padding-top: calc(var(--header-height) + 1rem);
+  scroll-padding-bottom: calc(var(--bottom-inset) + 1rem);
 }
 
-html {
-  overflow: hidden;
-}
-
-body {
-  width: 100dvw;
-  height: calc(100dvh - var(--concept-notice-height));
-}
-
-img {
-  width: 100%;
-  height: 100%;
-}
-
-@media (pointer: coarse) {
-  .maplibregl-ctrl-group button {
-    width: 40px;
-    height: 40px;
+/* The navigation moves into the header from MUI's `sm` breakpoint. */
+@media (min-width: 600px) {
+  :root {
+    --navigation-height: 0rem;
   }
+}
+
+/* An outline that shows on every surface: the dark ring on light ones, and the light ring on dark ones. */
+:focus-visible {
+  outline: 3px solid #fff !important;
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px #10231d !important;
+}
+
+:is(input, textarea):focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.maplibregl-ctrl-group button {
+  width: 48px;
+  height: 48px;
+}
+
+.maplibregl-ctrl.maplibregl-ctrl-attrib {
+  color: #10231d;
+  background: rgb(255 255 255 / 90%);
+  font-size: 0.75rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

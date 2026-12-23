@@ -1,4 +1,5 @@
-import { Alert, Button, TextField, Typography } from "@mui/material";
+import { AddPhotoAlternate, Close } from "@mui/icons-material";
+import { Alert, Box, Button, IconButton, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
 
 import ImagePicker from "#/components/image-picker";
@@ -42,42 +43,52 @@ export default function PostDialog(props: PostDialogProps) {
   return (
     <FormDialog
       open={props.open}
-      title={"Create A Post"}
-      description={"What's on your mind? Share it with the world!"}
+      title={"New Post"}
+      description={"Everyone with an account can see your post. The location saved in a photo is removed."}
       action={"Post"}
       onOpen={handleOpen}
       onSubmit={() => props.onPost({ cover, message })}
       onClose={props.onClose}
     >
-      {cover && coverUrl && (
-        <>
-          <img src={coverUrl} alt="Post cover preview" />
-          <Typography align={"center"} sx={{ overflowWrap: "anywhere" }}>
-            {cover.name}
-          </Typography>
-        </>
-      )}
       <TextField
         type={"text"}
         label={"Message"}
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.message } }}
+        minRows={3}
         required
         multiline
       />
+      {cover && coverUrl && (
+        <Box sx={{ position: "relative" }}>
+          <Box
+            component={"img"}
+            src={coverUrl}
+            alt={"Your photo"}
+            sx={{ borderRadius: 1, display: "block", maxHeight: "40dvh", objectFit: "cover", width: "100%" }}
+          />
+          <IconButton
+            aria-label={"Remove Photo"}
+            onClick={() => setCover(undefined)}
+            sx={{
+              "&, &:hover": { bgcolor: "rgb(0 0 0 / 75%)", color: "#fff" },
+              position: "absolute",
+              right: 8,
+              top: 8,
+            }}
+          >
+            <Close />
+          </IconButton>
+        </Box>
+      )}
       <ImagePicker onError={setCoverError} onPick={handlePick}>
-        {(open) => (
-          <Button color={"info"} variant={"outlined"} onClick={open}>
-            {cover ? "Change Cover" : "Upload Cover"}
+        {(open, preparing) => (
+          <Button variant={"outlined"} startIcon={<AddPhotoAlternate />} loading={preparing} onClick={open}>
+            {cover ? "Change Photo" : "Add Photo"}
           </Button>
         )}
       </ImagePicker>
-      {cover && (
-        <Button color={"info"} onClick={() => setCover(undefined)}>
-          Remove Cover
-        </Button>
-      )}
       {coverError && <Alert severity={"error"}>{coverError}</Alert>}
     </FormDialog>
   );

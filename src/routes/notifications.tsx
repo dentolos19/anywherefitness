@@ -1,55 +1,30 @@
-import { ChevronRight, Notifications } from "@mui/icons-material";
-import { Container, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Paper } from "@mui/material";
+import { Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 
-import PageTitle from "#/components/page-title";
-import NotificationDialog from "#/dialogs/notification-dialog";
+import Page, { Section } from "#/components/page";
+import { createHead } from "#/lib/head";
 
 const notifications = [
   {
     title: "Welcome to Anywhere Fitness!",
     message:
-      "Discover new friends that will be with you in your fitness journey! With Anywhere Fitness, you can find the perfect workout routine that fits your schedule and lifestyle.",
+      "Say hello in the community feed, post an ad to find someone to train with, or set your first goal from your profile.",
   },
 ];
 
-export const Route = createFileRoute("/notifications")({ component: Page });
+export const Route = createFileRoute("/notifications")({ component: Notifications, head: createHead("Notifications") });
 
-function Page() {
-  const [dialogData, setDialogData] = useState(notifications[0]);
-  const [dialogOpen, setDialogOpen] = useState(false);
-
+function Notifications() {
   return (
-    <>
-      <PageTitle>Notifications</PageTitle>
-      <NotificationDialog open={dialogOpen} data={dialogData} onClose={() => setDialogOpen(false)} />
-      <Container sx={{ my: 2 }}>
-        <List sx={{ maxWidth: 600, mx: "auto" }}>
-          {notifications.map((notification, index) => (
-            <ListItem key={index}>
-              <Paper sx={{ width: "100%" }}>
-                <ListItemButton
-                  onClick={() => {
-                    setDialogData(notification);
-                    setDialogOpen(true);
-                  }}
-                >
-                  <ListItemIcon>
-                    <Notifications />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={notification.title}
-                    secondary={notification.message}
-                    slotProps={{ primary: { variant: "h6" }, secondary: { noWrap: true, variant: "body1" } }}
-                  />
-                  <ChevronRight />
-                </ListItemButton>
-              </Paper>
-            </ListItem>
-          ))}
-        </List>
-      </Container>
-    </>
+    <Page title={"Notifications"} parent={"/"}>
+      {notifications.map((notification) => (
+        <Section key={notification.title} padded>
+          <Typography variant={"h2"} gutterBottom>
+            {notification.title}
+          </Typography>
+          <Typography>{notification.message}</Typography>
+        </Section>
+      ))}
+    </Page>
   );
 }

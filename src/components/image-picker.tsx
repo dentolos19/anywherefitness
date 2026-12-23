@@ -1,30 +1,37 @@
-import { type ChangeEvent, type ReactNode, useRef } from "react";
+import { type ChangeEvent, type ReactNode, useRef, useState } from "react";
 
-import { MAX_ASSET_SIZE } from "#/lib/limits";
+import { preparePhoto } from "#/lib/photo";
 
 type ImagePickerProps = {
   /** Renders the button that opens the file picker, so it can be reached with the keyboard. */
-  children: (open: () => void) => ReactNode;
+  children: (open: () => void, preparing: boolean) => ReactNode;
   onError: (message: string) => void;
   onPick: (file: File) => void;
 };
 
+/** Picks an image and makes it ready to upload. */
 export default function ImagePicker(props: ImagePickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [preparing, setPreparing] = useState(false);
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     // Lets the same file be picked again after an error.
     event.target.value = "";
     if (!file) return;
-    if (!file.type.startsWith("image/")) props.onError("Choose an image file.");
-    else if (file.size > MAX_ASSET_SIZE) props.onError("Choose an image no larger than 50 MB.");
-    else props.onPick(file);
+
+    setPreparing(true);
+    try {
+      props.onPick(await preparePhoto(file));
+    } catch (error) {
+      props.onError(error instanceof Error ? error.message : "This image could not be opened.");
+    }
+    setPreparing(false);
   };
 
   return (
     <>
-      {props.children(() => inputRef.current?.click())}
+      {props.children(() => inputRef.current?.click(), preparing)}
       <input ref={inputRef} type={"file"} accept={"image/*"} hidden onChange={handleChange} />
     </>
   );

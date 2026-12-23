@@ -1,8 +1,10 @@
-import latinFont from "@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2?url";
+import latinFont from "@fontsource-variable/roboto/files/roboto-latin-wdth-normal.woff2?url";
+import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 
 import AppProvider from "#/components/app-provider";
 import ConceptNotice from "#/components/concept-notice";
+import { BRAND_COLOR, COLOR_SCHEME_ATTRIBUTE } from "#/theme";
 
 import appCss from "../styles.css?url";
 
@@ -10,7 +12,8 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, interactive-widget=resizes-content" },
+      { name: "theme-color", content: BRAND_COLOR },
       { title: "Anywhere Fitness" },
       {
         name: "description",
@@ -28,11 +31,13 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: ({ children }) => (
-    <html lang="en">
+    // The script below sets the color scheme on this element before React loads.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
+        <InitColorSchemeScript attribute={COLOR_SCHEME_ATTRIBUTE} />
         <AppProvider>{children}</AppProvider>
         <ConceptNotice />
         <Scripts />
