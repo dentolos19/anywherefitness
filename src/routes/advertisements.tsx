@@ -40,7 +40,8 @@ function Advertisements() {
     >
       <PostAdvertisementDialog open={open} onPost={handlePost} onClose={() => setOpen(false)} />
       {feed.items ? (
-        feed.items.length > 0 ? (
+        // Deleting everything loaded leaves older ones to show.
+        feed.items.length > 0 || feed.more ? (
           <>
             {feed.items.map((advertisement) => (
               <AdvertisementItem
