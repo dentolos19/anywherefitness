@@ -108,11 +108,6 @@ export default Alchemy.Stack(
           ),
   },
   Effect.gen(function* () {
-    const { stage } = yield* Stack;
-    // The KV namespace that `Website.Vinext` created for its cache. Production's state still protects it, so a plan that
-    // drops it fails. Declared here without `protect`, the first deploy releases it; then delete this line, and the next
-    // deploy deletes the empty namespace. See decision 0005.
-    if (stage === productionStage) yield* Cloudflare.KV.Namespace("AppIsrCache");
     const app = yield* App.pipe(protectProduction);
     return { url: app.url };
   }),

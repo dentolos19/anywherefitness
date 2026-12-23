@@ -19,7 +19,7 @@ Move to TanStack Start and keep everything a visitor or the database can see: pa
 
 ### KV Namespace
 
-`Website.Vinext` also created a KV namespace, `AppIsrCache`, for its page cache. Production's state protects it, so a plan that drops it fails before anything is applied. The stack declares it without `protect` and binds it to nothing. The first deploy releases it, and removing the declaration afterwards deletes it. It holds only cache entries.
+`Website.Vinext` also created a KV namespace, `AppIsrCache`, for its page cache. Production's state protected it, and a plan that drops a protected resource fails, so removing it took two deployments: the first declared it without `protect`, and the second dropped the declaration and deleted it. It held only cache entries.
 
 ### Drizzle
 
@@ -29,4 +29,3 @@ Drizzle stays on 0.45. Drizzle 1.0 writes one folder per migration, and Alchemy 
 
 - `src/routeTree.gen.ts` is generated and ignored; `just install` writes it.
 - Old `/_next/static/` URLs stop working once the new Worker is live. Only pages already open use them.
-- The release needs a second deploy to delete the KV namespace.

@@ -41,8 +41,6 @@ The [Alchemy Drift Check workflow](../../.github/workflows/drift.yml) runs `just
 
 On the `production` stage, the D1 database, R2 bucket, and Worker use `RemovalPolicy.protect`, so a plan that would replace or delete them fails before anything is applied. To do it on purpose, deploy without `protect` first. See [ADR 0004](../decisions/0004-harden-alchemy-stack.md).
 
-The stack still declares the unused `AppIsrCache` KV namespace without `protect`. Once a deploy has released it, delete that line from `alchemy.run.ts` and deploy again to delete the namespace. See [ADR 0005](../decisions/0005-tanstack-start.md#kv-namespace).
-
 ## Rate Limits
 
 Login and register share the `AUTH_LIMIT` binding: 10 attempts per minute per client IP, checked before the password hash, answered with 429. Production uses namespace `1300` and other stages `1301`.
