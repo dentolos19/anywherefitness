@@ -2,7 +2,7 @@ import { Box } from "@mui/material";
 
 import { PIN_COLOR } from "#/lib/theme";
 
-/** The map pin from the logo, dropped above the section the visitor is in. */
+/** The map pin from the logo, dropped on the section the visitor is in. It slides between sections as a page changes. */
 export default function Pin() {
   return (
     <Box
@@ -10,15 +10,15 @@ export default function Pin() {
       viewBox={"0 0 12 17"}
       aria-hidden
       sx={{
-        "@keyframes drop": { from: { opacity: 0, transform: "translate(-50%, -8px)" } },
-        animation: "drop 180ms ease-out",
-        height: { xs: 18, sm: 15 },
-        left: "50%",
+        height: { xs: 18, sm: 20 },
+        left: { xs: "50%", sm: "auto" },
         position: "absolute",
-        // On the edge of the bar on phones, and above the label in the header.
-        top: { xs: -8, sm: 5 },
-        transform: "translateX(-50%)",
-        width: { xs: 13, sm: 11 },
+        right: { sm: 6, md: 16 },
+        // On the edge of the bar on phones, in the corner of the narrow sidebar, and at the end of the wide one.
+        top: { xs: -8, sm: 6, md: "50%" },
+        transform: { xs: "translateX(-50%)", sm: "none", md: "translateY(-50%)" },
+        viewTransitionName: "pin",
+        width: { xs: 13, sm: 14 },
       }}
     >
       <path fill={PIN_COLOR} d={"M6 0a6 6 0 0 0-6 6c0 4 4 11 6 11s6-7 6-11a6 6 0 0 0-6-6Z"} />

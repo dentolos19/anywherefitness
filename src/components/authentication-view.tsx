@@ -56,17 +56,20 @@ export default function AuthenticationView() {
           flexDirection: "column",
           gap: 4,
           justifyContent: "center",
+          overflow: "hidden",
+          position: "relative",
           paddingBottom: { xs: 2.5, md: 6 },
           paddingTop: { xs: 1, md: 6 },
           paddingInline: { xs: 2, sm: 4, md: 8 },
         }}
       >
+        <Lanes />
         <Box
           component={"img"}
           src={"/icon.png"}
           alt={""}
           // The header already shows the logo where the panel is short.
-          sx={{ display: { xs: "none", md: "block" }, height: 200, width: 200 }}
+          sx={{ display: { xs: "none", md: "block" }, height: 160, position: "relative", width: 160 }}
         />
         <Typography
           sx={{
@@ -75,6 +78,7 @@ export default function AuthenticationView() {
             fontWeight: 800,
             lineHeight: 1.05,
             maxWidth: { xs: 320, md: 520 },
+            position: "relative",
           }}
         >
           A fitness community with simple workout tracking
@@ -202,6 +206,42 @@ export default function AuthenticationView() {
           </Button>
         </Box>
       </Box>
+    </Box>
+  );
+}
+
+/** The bend of a running track, drawn once as the page opens. */
+function Lanes() {
+  return (
+    <Box
+      component={"svg"}
+      viewBox={"0 0 600 900"}
+      preserveAspectRatio={"xMaxYMax slice"}
+      aria-hidden
+      sx={{
+        "@keyframes draw": { from: { strokeDashoffset: 1 } },
+        "& path": { animation: "draw 1.2s var(--ease) backwards", strokeDasharray: 1 },
+        display: { xs: "none", md: "block" },
+        height: "100%",
+        inset: 0,
+        position: "absolute",
+        width: "100%",
+      }}
+    >
+      {Array.from({ length: 7 }, (_, lane) => {
+        const inset = lane * 44;
+        return (
+          <path
+            key={lane}
+            d={`M${600 - inset} -10V500A${400 - inset} ${400 - inset} 0 0 1 ${200} ${900 - inset}H-900`}
+            fill={"none"}
+            pathLength={1}
+            stroke={"rgb(255 255 255 / 16%)"}
+            strokeWidth={3}
+            style={{ animationDelay: `${lane * 60}ms` }}
+          />
+        );
+      })}
     </Box>
   );
 }

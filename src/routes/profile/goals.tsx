@@ -153,7 +153,13 @@ function GoalList(props: GoalListProps) {
                   onClick={() => props.onToggle(entry)}
                 >
                   {goal.completed ? (
-                    <CheckCircle sx={{ fontSize: 28 }} />
+                    <CheckCircle
+                      sx={{
+                        "@keyframes pop": { from: { transform: "scale(0.6)" } },
+                        animation: "pop 220ms var(--ease)",
+                        fontSize: 28,
+                      }}
+                    />
                   ) : (
                     <RadioButtonUnchecked sx={{ fontSize: 28 }} />
                   )}

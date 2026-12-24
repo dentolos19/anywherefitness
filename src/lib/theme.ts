@@ -1,9 +1,12 @@
 import { createTheme } from "@mui/material/styles";
 
-/** The deep green of the app bar and the sign-in panel, the same in both color schemes. */
-export const BRAND_COLOR = "#0B4A3B";
+/** The deep blue of the sign-in panel and the avatars, the same in both color schemes. */
+export const BRAND_COLOR = "#0B4660";
 /** The map pin from the logo. It only marks where the visitor is. */
 export const PIN_COLOR = "#ED1C24";
+
+/** The page behind everything, which the browser also takes for its own bars. */
+export const BACKGROUND_COLORS = { dark: "#121416", light: "#F1F3F5" };
 
 /** Holds the color scheme on the root element: `light` or `dark`. */
 export const COLOR_SCHEME_ATTRIBUTE = "data-color-scheme";
@@ -15,25 +18,25 @@ const theme = createTheme({
   colorSchemes: {
     dark: {
       palette: {
-        background: { default: "#101C18", paper: "#1A2A24" },
-        divider: "#33473F",
+        background: { default: BACKGROUND_COLORS.dark, paper: "#1C1F22" },
+        divider: "#30353A",
         error: { contrastText: "#410002", main: "#FFB4A9" },
-        info: { contrastText: "#06281B", main: "#A5D3DC" },
-        primary: { contrastText: "#06281B", main: "#8ADFA6" },
+        info: { contrastText: "#06202D", main: "#A5D3DC" },
+        primary: { contrastText: "#06202D", main: "#86CDF0" },
         success: { contrastText: "#06281B", main: "#8ADFA6" },
-        text: { primary: "#F1F7F4", secondary: "#B7C9C0" },
+        text: { primary: "#F3F5F6", secondary: "#B4BCC3" },
         warning: { contrastText: "#2B1700", main: "#FFC46B" },
       },
     },
     light: {
       palette: {
-        background: { default: "#EAF0ED", paper: "#FFFFFF" },
-        divider: "#C9D6CF",
+        background: { default: BACKGROUND_COLORS.light, paper: "#FFFFFF" },
+        divider: "#D5DADF",
         error: { contrastText: "#FFFFFF", main: "#B3261E" },
         info: { contrastText: "#FFFFFF", main: "#245D69" },
-        primary: { contrastText: "#FFFFFF", main: "#0E5C4A" },
+        primary: { contrastText: "#FFFFFF", main: "#0A5F85" },
         success: { contrastText: "#FFFFFF", main: "#0E5C4A" },
-        text: { primary: "#10231D", secondary: "#41554D" },
+        text: { primary: "#14181C", secondary: "#4A545C" },
         warning: { contrastText: "#FFFFFF", main: "#8A4B00" },
       },
     },
@@ -58,7 +61,14 @@ const theme = createTheme({
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        root: { minHeight: 48, paddingInline: 20 },
+        root: ({ theme }) => ({
+          "&:active": { transform: "scale(0.98)" },
+          minHeight: 48,
+          paddingInline: 20,
+          transition: theme.transitions.create(["background-color", "border-color", "color", "transform"], {
+            duration: 150,
+          }),
+        }),
         sizeLarge: { fontSize: "1.0625rem" },
         text: { paddingInline: 12 },
       },
@@ -71,6 +81,8 @@ const theme = createTheme({
           [theme.breakpoints.down("sm")]: { alignItems: "flex-end" },
         }),
         paper: ({ theme }) => ({
+          "@keyframes rise": { from: { opacity: 0, transform: "translateY(12px)" } },
+          animation: "rise 220ms var(--ease)",
           [theme.breakpoints.down("sm")]: {
             borderBottomLeftRadius: 0,
             borderBottomRightRadius: 0,
@@ -108,9 +120,9 @@ const theme = createTheme({
       styleOverrides: {
         // The default outline is too faint to find in sunlight.
         root: ({ theme }) => ({
-          "&:not(.Mui-focused, .Mui-error) .MuiOutlinedInput-notchedOutline": { borderColor: "#6B8077" },
+          "&:not(.Mui-focused, .Mui-error) .MuiOutlinedInput-notchedOutline": { borderColor: "#717C85" },
           ...theme.applyStyles("dark", {
-            "&:not(.Mui-focused, .Mui-error) .MuiOutlinedInput-notchedOutline": { borderColor: "#82988E" },
+            "&:not(.Mui-focused, .Mui-error) .MuiOutlinedInput-notchedOutline": { borderColor: "#87929B" },
           }),
         }),
       },
@@ -121,7 +133,7 @@ const theme = createTheme({
       styleOverrides: {
         root: ({ theme }) => ({
           "&.Mui-selected, &.Mui-selected:hover": {
-            backgroundColor: "rgba(14, 92, 74, 0.14)",
+            backgroundColor: "rgba(10, 95, 133, 0.12)",
             borderColor: theme.vars.palette.primary.main,
             color: theme.vars.palette.primary.main,
             fontWeight: 800,
@@ -131,7 +143,7 @@ const theme = createTheme({
           textTransform: "none",
           ...theme.applyStyles("dark", {
             "&.Mui-selected, &.Mui-selected:hover": {
-              backgroundColor: "rgba(138, 223, 166, 0.2)",
+              backgroundColor: "rgba(134, 205, 240, 0.18)",
               borderColor: theme.vars.palette.primary.main,
               color: theme.vars.palette.primary.main,
             },

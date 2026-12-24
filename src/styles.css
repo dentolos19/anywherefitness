@@ -9,6 +9,7 @@
 /* What stays pinned to the edges of the screen, so the rest can keep clear of it. */
 :root {
   --concept-notice-height: 1.75rem;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
   --header-height: 4rem;
   --navigation-height: 4.25rem;
   --bottom-inset: calc(var(--concept-notice-height) + var(--navigation-height));
@@ -17,9 +18,10 @@
   scroll-padding-bottom: calc(var(--bottom-inset) + 1rem);
 }
 
-/* The navigation moves into the header from MUI's `sm` breakpoint. */
+/* The navigation and the header move to the side from MUI's `sm` breakpoint. */
 @media (min-width: 600px) {
   :root {
+    --header-height: 0rem;
     --navigation-height: 0rem;
   }
 }
@@ -28,7 +30,7 @@
 :focus-visible {
   outline: 3px solid #fff !important;
   outline-offset: 0;
-  box-shadow: 0 0 0 5px #10231d !important;
+  box-shadow: 0 0 0 5px #14181c !important;
 }
 
 :is(input, textarea):focus-visible {
@@ -42,12 +44,50 @@
 }
 
 .maplibregl-ctrl.maplibregl-ctrl-attrib {
-  color: #10231d;
+  color: #14181c;
   background: rgb(255 255 255 / 90%);
   font-size: 0.75rem;
 }
 
+/* Moving between pages fades the content and slides the pin, while everything else stays in place. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(content) {
+  animation: leave 100ms both;
+}
+
+::view-transition-new(content) {
+  animation: enter 240ms 60ms var(--ease) both;
+}
+
+::view-transition-group(pin) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease);
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
   *,
   ::before,
   ::after {

@@ -10,20 +10,22 @@ Anywhere Fitness is used on a phone, outdoors, often mid-workout. Contrast, larg
 
 ## Tokens
 
-- **Color**: The theme has a light and a dark palette in greens from the logo. Use palette names, such as `text.secondary`, so both work.
-- **Brand Green**: `BRAND_COLOR` fills the header and the sign-in panel in both palettes.
-- **Pin Red**: `PIN_COLOR` belongs to the map pin from the logo, which marks the current section in the navigation. Use it for nothing else.
+- **Color**: The theme has a light and a dark palette of neutral grays with the blue from the logo as the accent. Surfaces stay gray. Use palette names, such as `text.secondary`, so both work.
+- **Brand Blue**: `BRAND_COLOR` fills the sign-in panel and avatars in both palettes. The lines on the panel are the lanes of a running track.
+- **Pin Red**: `PIN_COLOR` belongs to the map pin from the logo, which marks the current section in the navigation and slides between sections. Use it for nothing else.
 - **Typography**: `h1` and `h2` are condensed and heavy; everything else keeps the normal width. Text is at least 14 px, except the concept notice, the map attribution, and the labels MUI shrinks above filled fields.
 - **Shape**: Surfaces are flat, and only what floats has a shadow.
 - **Size**: Buttons, icon buttons, menu items, and map controls are at least 48 px tall, and list rows 56 px.
 
 ## Layout
 
-- The navigation sits at the bottom on phones and in the header from the `sm` breakpoint. The document scrolls, not a container inside it.
+- The navigation sits at the bottom on phones, in a narrow sidebar from the `sm` breakpoint, and in a wide one from `md`. The document scrolls, not a container inside it.
 - Every page except the map uses [`Page`](src/components/ui/page.tsx), which renders its only `h1`, the back button of a page below a section, and its main action. The action floats within reach on phones and sits beside the title elsewhere.
 - Group content in `Section`, which spans the screen on phones and is a rounded card elsewhere.
 - Name each page in the browser tab with [`pageHead` or `publicHead`](src/lib/seo.ts).
 - Every page ends with a slim notice that the app is a concept, not for use in real situations. It stays fixed at the bottom of the screen and above dialogs. Anything pinned to the bottom uses `--bottom-inset`, or `--concept-notice-height` where there is no navigation.
+- `aside` in `Page` fills the space beside a column on wide screens with something the visitor can also reach elsewhere.
+- Pages fade into each other with a view transition, set in [`styles.css`](src/styles.css).
 
 ## Components
 
