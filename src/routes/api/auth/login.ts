@@ -13,17 +13,16 @@ async function POST({ request }: { request: Request }) {
     if (limited) return limited;
 
     const data = await readJson(request);
-    if (typeof data.password !== "string" || typeof data.username !== "string") {
-      return Response.json({ error: "A username and password are required." }, { status: 400 });
+    if (typeof data.identifier !== "string" || typeof data.password !== "string") {
+      return Response.json({ error: "An email and password are required." }, { status: 400 });
     }
 
-    const [record] = await getDatabase()
-      .select()
-      .from(user)
-      .where(eq(user.username, data.username.trim().toLowerCase()))
-      .limit(1);
+    // No username contains an "@", so an email can only match the account it belongs to
+    const identifier = data.identifier.trim().toLowerCase();
+    const column = identifier.includes("@") ? user.email : user.username;
+    const [record] = await getDatabase().select().from(user).where(eq(column, identifier)).limit(1);
     if (!(await verifyPassword(data.password, record?.passwordHash)) || !record) {
-      return Response.json({ error: "The username or password is incorrect." }, { status: 401 });
+      return Response.json({ error: "The email or password is incorrect." }, { status: 401 });
     }
 
     const cookie = await createSession(request, record.id);

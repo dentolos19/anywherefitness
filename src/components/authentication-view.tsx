@@ -33,7 +33,9 @@ export default function AuthenticationView() {
     }
     void run(async () =>
       setUser(
-        registering ? await registerUser({ name, username, email, password }) : await loginUser({ username, password }),
+        registering
+          ? await registerUser({ name, username, email, password })
+          : await loginUser({ identifier: email, password }),
       ),
     );
   };
@@ -101,35 +103,44 @@ export default function AuthenticationView() {
               required
             />
           )}
+          {registering && (
+            <TextField
+              label={"Username"}
+              name={"username"}
+              autoComplete={"nickname"}
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              slotProps={{
+                htmlInput: {
+                  autoCapitalize: "none",
+                  autoCorrect: "off",
+                  maxLength: TEXT_LIMITS.username,
+                  spellCheck: false,
+                },
+              }}
+              required
+            />
+          )}
           <TextField
-            label={"Username"}
-            name={"username"}
+            label={"Email"}
+            name={"email"}
+            // Signing in also accepts a username, which an email field would refuse
+            type={registering ? "email" : "text"}
             autoComplete={"username"}
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
+            helperText={registering && "Only you can see this."}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             slotProps={{
               htmlInput: {
                 autoCapitalize: "none",
                 autoCorrect: "off",
-                maxLength: TEXT_LIMITS.username,
+                inputMode: "email",
+                maxLength: TEXT_LIMITS.email,
                 spellCheck: false,
               },
             }}
             required
           />
-          {registering && (
-            <TextField
-              label={"Email"}
-              name={"email"}
-              type={"email"}
-              autoComplete={"email"}
-              helperText={"Only you can see this."}
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              slotProps={{ htmlInput: { maxLength: TEXT_LIMITS.email } }}
-              required
-            />
-          )}
           <PasswordField
             label={"Password"}
             name={"password"}

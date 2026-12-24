@@ -38,7 +38,7 @@ export async function hashPassword(password: string) {
   return `pbkdf2_sha256$${ITERATIONS}$${encode(salt)}$${encode(hash)}`;
 }
 
-/** A valid hash that no password matches, so signing in takes as long for an unknown username as for a known one. */
+/** A valid hash that no password matches, so signing in takes as long for an unknown account as for a known one. */
 const UNKNOWN_HASH = `pbkdf2_sha256$${ITERATIONS}$${"A".repeat(22)}$${"A".repeat(43)}`;
 
 export async function verifyPassword(password: string, encoded = UNKNOWN_HASH) {

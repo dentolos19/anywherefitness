@@ -72,7 +72,7 @@ export function updateUser(form: FormData) {
   return request<User>("/api/users/me", { body: form, method: "PATCH" });
 }
 
-export function loginUser(data: { password: string; username: string }) {
+export function loginUser(data: { identifier: string; password: string }) {
   return request<User>("/api/auth/login", {
     body: JSON.stringify(data),
     headers: { "Content-Type": "application/json" },

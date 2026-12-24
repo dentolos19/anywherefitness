@@ -27,6 +27,9 @@ async function POST({ request }: { request: Request }) {
     if (!/^[^\s@]+@[^\s@]+$/.test(email)) {
       return Response.json({ error: "Enter a valid email address." }, { status: 400 });
     }
+    if (username.includes("@")) {
+      return Response.json({ error: "A username cannot contain an @ sign." }, { status: 400 });
+    }
     if (!isWithinLimits({ email, name, password, username })) {
       return Response.json({ error: "One of the fields is too long." }, { status: 400 });
     }
