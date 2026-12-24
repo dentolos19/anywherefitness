@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 import type { Goal, Workout } from "#/lib/types";
 
@@ -23,17 +23,24 @@ export const asset = sqliteTable("assets", {
   type: text("type").notNull(),
 });
 
-export const user = sqliteTable("users", {
-  avatar: text("avatar").default("").notNull(),
-  ...timestamps(),
-  email: text("email").unique().notNull(),
-  id: text("id")
-    .primaryKey()
-    .$default(() => crypto.randomUUID()),
-  name: text("name").notNull(),
-  passwordHash: text("password_hash").notNull(),
-  username: text("username").unique().notNull(),
-});
+export const user = sqliteTable(
+  "users",
+  {
+    avatar: text("avatar").default("").notNull(),
+    ...timestamps(),
+    email: text("email").notNull(),
+    id: text("id")
+      .primaryKey()
+      .$default(() => crypto.randomUUID()),
+    name: text("name").notNull(),
+    passwordHash: text("password_hash").notNull(),
+    username: text("username").notNull(),
+  },
+  (table) => [
+    uniqueIndex("users_email_unique").on(table.email),
+    uniqueIndex("users_username_unique").on(table.username),
+  ],
+);
 
 export const session = sqliteTable("sessions", {
   createdAt: text("created_at")
@@ -74,16 +81,19 @@ export const advertisement = sqliteTable("advertisements", {
   title: text("title").notNull(),
 });
 
-export const profile = sqliteTable("profiles", {
-  ...timestamps(),
-  goals: text("goals", { mode: "json" }).$type<Goal[]>().default([]).notNull(),
-  id: text("id")
-    .primaryKey()
-    .$default(() => crypto.randomUUID()),
-  settings: text("settings", { mode: "json" }).$type<Record<string, unknown>>().default({}).notNull(),
-  userId: text("user_id")
-    .unique()
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-  workouts: text("workouts", { mode: "json" }).$type<Workout[]>().default([]).notNull(),
-});
+export const profile = sqliteTable(
+  "profiles",
+  {
+    ...timestamps(),
+    goals: text("goals", { mode: "json" }).$type<Goal[]>().default([]).notNull(),
+    id: text("id")
+      .primaryKey()
+      .$default(() => crypto.randomUUID()),
+    settings: text("settings", { mode: "json" }).$type<Record<string, unknown>>().default({}).notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    workouts: text("workouts", { mode: "json" }).$type<Workout[]>().default([]).notNull(),
+  },
+  (table) => [uniqueIndex("profiles_user_id_unique").on(table.userId)],
+);

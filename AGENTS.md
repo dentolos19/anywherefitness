@@ -4,7 +4,7 @@ Anywhere Fitness is a health and fitness community app with a social feed, adver
 
 ## Commands
 
-- `just generate --name <change>`: Generates a migration. Do not call drizzle-kit directly, because Alchemy refuses its folder layout.
+- `bun x drizzle-kit generate --name <change>`: Generates a migration.
 - `just check`: Lints, formats, and type checks. It can rewrite files.
 - `just test`: Runs every test. It needs no services.
 - `bun test tests/<topic>.test.ts`: Runs one test file.
@@ -14,7 +14,7 @@ Anywhere Fitness is a health and fitness community app with a social feed, adver
 
 - Pushing to `main` deploys production.
 - Keep MUI instead of migrating to shadcn/ui. See [0005](docs/decisions/0005-tanstack-start.md).
-- Follow the migration rules in [Local Development](docs/guides/development.md#database) when changing the database, and stay on Drizzle 0.45.
+- Follow the migration rules in [Local Development](docs/guides/development.md#database) when changing the database.
 - Rate limiter `namespaceId`s are shared by every Worker in the Cloudflare account. Anywhere Fitness uses the 1300s.
 
 ## Documentation

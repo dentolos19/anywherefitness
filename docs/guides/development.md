@@ -6,6 +6,6 @@
 
 ## Database
 
-- After changing [`schema.ts`](../../src/lib/database/schema.ts), run `just generate --name <change>`. The migration applies on the next `just start` or deployment. Never edit or rename one that has been deployed, because Alchemy tracks them by file name.
-- Keep `migrations/` a flat directory of SQL files. Alchemy refuses one that holds drizzle-kit's journal, so the journal stays in `drizzle/meta`. The folder layout of Drizzle v1 does not match the applied migrations. See [0003](../decisions/0003-alchemy.md#migrations).
+- After changing [`schema.ts`](../../src/lib/database/schema.ts), run `bun x drizzle-kit generate --name <change>`. The migration applies on the next `just start` or deployment. Never edit one that has been deployed.
+- Declare a unique column as a named `uniqueIndex`, not with `.unique()`, which would rebuild the table. See [0008](../decisions/0008-drizzle-v1.md).
 - Tests run against an in-memory SQLite database with every migration applied.

@@ -6,7 +6,9 @@ import { readdirSync, readFileSync } from "node:fs";
 function createDatabase() {
   const sqlite = new Database(":memory:");
   sqlite.run("PRAGMA foreign_keys = ON");
-  for (const file of readdirSync("migrations").sort()) sqlite.run(readFileSync(`migrations/${file}`, "utf8"));
+  for (const name of readdirSync("migrations").sort()) {
+    sqlite.run(readFileSync(`migrations/${name}/migration.sql`, "utf8"));
+  }
 
   const prepare = (sql: string, params: SQLQueryBindings[] = []) => ({
     all: async () => ({ results: sqlite.query(sql).all(...params) }),

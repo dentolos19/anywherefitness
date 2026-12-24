@@ -28,8 +28,6 @@ const protectProduction = Alchemy.RemovalPolicy.protect(Effect.map(Stack, ({ sta
 
 export const Database = Effect.gen(function* () {
   const name = yield* names;
-  // A flat directory of SQL files, keyed by file name like the `d1_migrations` rows the `cf` CLI wrote, so the first
-  // deploy copies that history instead of applying anything. See decision 0003.
   return yield* Cloudflare.D1.Database("Database", { name: name(), migrations: "./migrations" });
 }).pipe(protectProduction);
 
