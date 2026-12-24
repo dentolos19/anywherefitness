@@ -4,8 +4,6 @@
 
 Anywhere Fitness is a health and fitness community app for people who want to share their fitness journey, plan gym workouts, and set personal goals. It was built for the Code Overflow 2023 hackathon, where it placed third.
 
-It is built with TanStack Start and MUI, and deployed with Alchemy as a Cloudflare Worker backed by D1 and R2.
-
 ## Features
 
 - **Community Feed**: Share posts with a message and an optional photo. The location saved in the photo is removed.
@@ -35,7 +33,7 @@ It is built with TanStack Start and MUI, and deployed with Alchemy as a Cloudfla
 
 ### Setup
 
-1. Run `just setup` to install dependencies.
+1. Run `just setup` to install packages.
 
    ```sh
    just setup
