@@ -22,7 +22,7 @@ Anywhere Fitness is used on a phone, outdoors, often mid-workout. Contrast, larg
 - The navigation sits at the bottom on phones and in the header from the `sm` breakpoint. The document scrolls, not a container inside it.
 - Every page except the map uses [`Page`](src/components/ui/page.tsx), which renders its only `h1`, the back button of a page below a section, and its main action. The action floats within reach on phones and sits beside the title elsewhere.
 - Group content in `Section`, which spans the screen on phones and is a rounded card elsewhere.
-- Name each page in the browser tab with [`createHead`](src/lib/utils.ts).
+- Name each page in the browser tab with [`pageHead` or `publicHead`](src/lib/seo.ts).
 - Every page ends with a slim notice that the app is a concept, not for use in real situations. It stays fixed at the bottom of the screen and above dialogs. Anything pinned to the bottom uses `--bottom-inset`, or `--concept-notice-height` where there is no navigation.
 
 ## Components

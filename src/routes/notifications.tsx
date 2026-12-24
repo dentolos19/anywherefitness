@@ -6,7 +6,7 @@ import { pageHead } from "#/lib/seo";
 
 const notifications = [
   {
-    title: "Welcome to Anywhere Fitness!",
+    title: "Welcome to Anywhere Fitness",
     message:
       "Say hello in the community feed, post an ad to find someone to train with, or set your first goal from your profile.",
   },

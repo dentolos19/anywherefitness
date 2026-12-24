@@ -57,7 +57,7 @@ function Goals() {
       await replace(index, { ...goal, completed: goal.completed ? undefined : toDateValue() });
       // The goal moved to the other list, so the keyboard focus follows it.
       document.getElementById(getToggleId(index))?.focus({ preventScroll: true });
-      notify(goal.completed ? "Goal reopened." : "Goal completed. Well done!", "success");
+      notify(goal.completed ? "Goal reopened." : "Goal completed.", "success");
     } catch (error) {
       notify(error instanceof Error ? error.message : "Something went wrong. Try again.", "error");
     }
