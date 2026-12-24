@@ -50,9 +50,13 @@
 }
 
 /* Moving between pages fades the content and slides the pin, while everything else stays in place. */
-::view-transition-old(root),
+::view-transition-old(root) {
+  display: none;
+}
+
 ::view-transition-new(root) {
   animation: none;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-old(content) {
