@@ -36,6 +36,8 @@ Anywhere Fitness is used on a phone, outdoors, often mid-workout. Contrast, larg
 ## Components
 
 - Put modal forms in `src/dialogs/` on top of [`FormDialog`](src/dialogs/form-dialog.tsx), which stays open with its values until the submission succeeds and shows the failure inline. Dialogs open from the bottom on phones.
+- Give `EmptyState` the page's main action. It takes the place of the action in `Page` while there is nothing to list.
+- Delete a record from the dialog that edits it, through `remove`. The end of a row is for what is done during a workout, such as completing a goal or watching a video.
 - Confirm anything that deletes data with [`ConfirmDialog`](src/dialogs/confirm-dialog.tsx). Never use `alert` or `confirm`.
 - Report other results with `notify` from [`useApp`](src/components/app-context.tsx).
 - Load data with `useResource`, or `useFeed` for a list with older pages, and show its loading, empty, and error states with [`src/components/data-states.tsx`](src/components/data-states.tsx).

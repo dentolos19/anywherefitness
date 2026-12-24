@@ -217,6 +217,7 @@ test("a profile accepts only goals and workouts the app can show", async () => {
     { goals: "text" },
     { goals: [null] },
     { goals: [{ title: 1 }] },
+    { goals: [{ completed: true, title: "Run" }] },
     { goals: Array(501).fill({ title: "Run" }) },
     { settings: [] },
     { workouts: [{ name: "Squat", notes: {} }] },
@@ -227,7 +228,7 @@ test("a profile accepts only goals and workouts the app can show", async () => {
   expect(await update({ goals: [{ description: "x".repeat(300_000), title: "Run" }] })).toBe(413);
   expect(
     await update({
-      goals: [{ title: "Run" }],
+      goals: [{ completed: "2026-12-23", title: "Run" }],
       workouts: [{ name: "Squat", reps: null, sets: 3 }],
     }),
   ).toBe(200);

@@ -3,7 +3,7 @@ import { Box, Button, Container, Fab, IconButton, Typography } from "@mui/materi
 import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { type ReactNode } from "react";
 
-type PageAction = { icon: ReactNode; label: string; onClick: () => void };
+export type PageAction = { icon: ReactNode; label: string; onClick: () => void };
 
 type PageProps = {
   title: string;

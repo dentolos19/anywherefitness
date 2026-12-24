@@ -12,4 +12,6 @@ export type Goal = {
   title: string;
   description?: string;
   due?: string;
+  /** The day it was completed, such as "2026-12-23". */
+  completed?: string;
 };

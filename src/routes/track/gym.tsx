@@ -1,4 +1,4 @@
-import { Add, DeleteOutlined, FitnessCenter, Timer } from "@mui/icons-material";
+import { Add, FitnessCenter, PlayCircleOutlined, Timer } from "@mui/icons-material";
 import { Box, Button, IconButton, List, ListItem, ListItemButton, Tooltip, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -9,6 +9,7 @@ import Page, { Section } from "#/components/page";
 import ConfirmDialog from "#/dialogs/confirm-dialog";
 import WorkoutDialog from "#/dialogs/workout-dialog";
 import { getProfile, updateProfile } from "#/lib/database";
+import { getExerciseUrl } from "#/lib/exercises";
 import { formatCount, formatTimeRange } from "#/lib/format";
 import { createHead } from "#/lib/head";
 import { useResource } from "#/lib/hooks";
@@ -22,32 +23,44 @@ function Gym() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   // The workout the open dialog works on, or undefined for a new one.
-  const [selected, setSelected] = useState<number>();
+  const [selected, setSelected] = useState<{ index: number; workout: Workout }>();
 
   const workouts = profile?.workouts ?? [];
-  const workout = selected === undefined ? undefined : workouts[selected];
+  const empty = workouts.length === 0;
 
   const save = async (value: Workout[]) => {
     if (profile) setProfile(await updateProfile(profile.id, { workouts: value }));
   };
 
-  const handleSave = (value: Workout) =>
-    save(workout ? workouts.map((item, index) => (index === selected ? value : item)) : [...workouts, value]);
+  const handleSave = async (value: Workout) => {
+    await save(
+      selected ? workouts.map((item, index) => (index === selected.index ? value : item)) : [...workouts, value],
+    );
+    notify(selected ? "Changes saved." : "Workout added.", "success");
+  };
 
-  const handleDelete = () => save(workouts.filter((_, index) => index !== selected));
+  const handleDelete = async () => {
+    await save(workouts.filter((_, index) => index !== selected?.index));
+    setDialogOpen(false);
+    notify("Workout deleted.", "success");
+  };
 
-  const openDialog = (index?: number) => {
-    setSelected(index);
+  const openDialog = (value?: { index: number; workout: Workout }) => {
+    setSelected(value);
     setDialogOpen(true);
   };
 
+  const action = { icon: <Add />, label: "New Workout", onClick: () => openDialog() };
+
   return (
-    <Page
-      title={"Gym Workouts"}
-      parent={"/track"}
-      action={profile && { icon: <Add />, label: "New Workout", onClick: () => openDialog() }}
-    >
-      <WorkoutDialog open={dialogOpen} data={workout} onSave={handleSave} onClose={() => setDialogOpen(false)} />
+    <Page title={"Gym Workouts"} parent={"/track"} action={profile && !empty ? action : undefined}>
+      <WorkoutDialog
+        open={dialogOpen}
+        data={selected?.workout}
+        onDelete={() => setConfirming(true)}
+        onSave={handleSave}
+        onClose={() => setDialogOpen(false)}
+      />
       <ConfirmDialog
         open={confirming}
         title={"Delete Workout?"}
@@ -58,53 +71,60 @@ function Gym() {
         onClose={() => setConfirming(false)}
       />
       {profile ? (
-        <>
-          {workouts.length > 0 ? (
+        empty ? (
+          <EmptyState action={action} icon={<FitnessCenter />} title={"No Workouts Yet"}>
+            Add an exercise with its sets and reps. Only you can see your workouts.
+          </EmptyState>
+        ) : (
+          <>
             <Section>
               <List disablePadding>
-                {workouts.map((item, index) => (
-                  <ListItem
-                    key={index}
-                    divider={index < workouts.length - 1}
-                    secondaryAction={
-                      <Tooltip title={"Delete"}>
-                        <IconButton
-                          aria-label={`Delete ${item.name}`}
-                          edge={"end"}
-                          onClick={() => {
-                            setSelected(index);
-                            setConfirming(true);
-                          }}
-                        >
-                          <DeleteOutlined />
-                        </IconButton>
-                      </Tooltip>
-                    }
-                    disablePadding
-                  >
-                    <ListItemButton sx={{ gap: 2, minHeight: 80 }} onClick={() => openDialog(index)}>
-                      <WorkoutText item={item} />
-                    </ListItemButton>
-                  </ListItem>
-                ))}
+                {workouts.map((workout, index) => {
+                  const url = getExerciseUrl(workout.name);
+                  return (
+                    <ListItem
+                      key={index}
+                      divider={index < workouts.length - 1}
+                      secondaryAction={
+                        url && (
+                          <Tooltip title={"Watch Video"}>
+                            <IconButton
+                              aria-label={`Watch ${workout.name}`}
+                              color={"primary"}
+                              edge={"end"}
+                              href={url}
+                              rel={"noopener"}
+                              target={"_blank"}
+                            >
+                              <PlayCircleOutlined sx={{ fontSize: 28 }} />
+                            </IconButton>
+                          </Tooltip>
+                        )
+                      }
+                      disablePadding
+                      // The same room with and without a video keeps the counts in one column.
+                      sx={{ "& > .MuiListItemButton-root": { paddingRight: 9 } }}
+                    >
+                      <ListItemButton sx={{ gap: 2, minHeight: 80 }} onClick={() => openDialog({ index, workout })}>
+                        <WorkoutText item={workout} />
+                      </ListItemButton>
+                    </ListItem>
+                  );
+                })}
               </List>
             </Section>
-          ) : (
-            <EmptyState icon={<FitnessCenter />} title={"No Workouts Yet"}>
-              Add an exercise with its sets and reps. Only you can see your workouts.
-            </EmptyState>
-          )}
-          <Box sx={{ paddingInline: { xs: 1, sm: 0 } }}>
-            <Button
-              color={"inherit"}
-              startIcon={<Timer />}
-              sx={{ color: "text.secondary" }}
-              onClick={() => notify("The rest timer is not available yet.")}
-            >
-              Rest Timer
-            </Button>
-          </Box>
-        </>
+            <Box sx={{ paddingInline: { xs: 1, sm: 0 } }}>
+              <Button
+                color={"inherit"}
+                startIcon={<Timer />}
+                sx={{ color: "text.secondary" }}
+                onClick={() => notify("The rest timer is not available yet.")}
+              >
+                Rest Timer
+              </Button>
+            </Box>
+          </>
+        )
       ) : failed ? (
         <LoadError onRetry={reload}>Your workouts could not be loaded.</LoadError>
       ) : (
@@ -123,11 +143,16 @@ function WorkoutText({ item }: { item: Workout }) {
       <Box sx={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
         <Typography sx={{ fontSize: "1.0625rem", fontWeight: 700 }}>{item.name}</Typography>
         {details && <Typography color={"textSecondary"}>{details}</Typography>}
+        {item.notes && (
+          <Typography
+            sx={{ display: "-webkit-box", overflow: "hidden", WebkitBoxOrient: "vertical", WebkitLineClamp: 2 }}
+          >
+            {item.notes}
+          </Typography>
+        )}
       </Box>
       {count && (
-        <Typography
-          sx={{ fontSize: "1.375rem", fontStretch: "75%", fontWeight: 800, paddingRight: 1.5, whiteSpace: "nowrap" }}
-        >
+        <Typography sx={{ fontSize: "1.375rem", fontStretch: "75%", fontWeight: 800, whiteSpace: "nowrap" }}>
           {count}
         </Typography>
       )}

@@ -9,6 +9,7 @@ import FormDialog from "./form-dialog";
 type GoalDialogProps = {
   open: boolean;
   data?: Goal;
+  onDelete: () => void;
   onSave: (value: Goal) => Promise<unknown>;
   onClose: () => void;
 };
@@ -29,8 +30,9 @@ export default function GoalDialog(props: GoalDialogProps) {
       open={props.open}
       title={props.data ? "Edit Goal" : "New Goal"}
       action={props.data ? "Save Changes" : "Add Goal"}
+      remove={props.data && { label: "Delete Goal", onClick: props.onDelete }}
       onOpen={handleOpen}
-      onSubmit={() => props.onSave({ title, description, due: date })}
+      onSubmit={() => props.onSave({ ...props.data, title, description, due: date })}
       onClose={props.onClose}
     >
       <TextField

@@ -29,15 +29,15 @@ function Home() {
     feed.remove(id);
   };
 
+  // Deleting everything loaded leaves older ones to show.
+  const empty = feed.items?.length === 0 && !feed.more;
+  const action = { icon: <Add />, label: "New Post", onClick: () => setOpen(true) };
+
   return (
-    <Page
-      title={"Community Feed"}
-      action={feed.items && { icon: <Add />, label: "New Post", onClick: () => setOpen(true) }}
-    >
+    <Page title={"Community Feed"} action={feed.items && !empty ? action : undefined}>
       <PostDialog open={open} onPost={handlePost} onClose={() => setOpen(false)} />
       {feed.items ? (
-        // Deleting everything loaded leaves older ones to show.
-        feed.items.length > 0 || feed.more ? (
+        !empty ? (
           <>
             {feed.items.map((post) => (
               <PostItem key={post.id} post={post} onDelete={() => handleDelete(post.id)} />
@@ -49,7 +49,7 @@ function Home() {
             )}
           </>
         ) : (
-          <EmptyState icon={<Forum />} title={"No Posts Yet"}>
+          <EmptyState action={action} icon={<Forum />} title={"No Posts Yet"}>
             Share how your training went, and the feed starts with you.
           </EmptyState>
         )

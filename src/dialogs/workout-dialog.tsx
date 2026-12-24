@@ -12,6 +12,7 @@ import WorkoutSelectorDialog from "./workout-selector-dialog";
 type WorkoutDialogProps = {
   open: boolean;
   data?: Workout;
+  onDelete: () => void;
   onSave: (value: Workout) => Promise<unknown>;
   onClose: () => void;
 };
@@ -52,12 +53,13 @@ export default function WorkoutDialog(props: WorkoutDialogProps) {
         title={props.data ? "Edit Workout" : "New Workout"}
         action={props.data ? "Save Changes" : "Add Workout"}
         maxWidth={"sm"}
+        remove={props.data && { label: "Delete Workout", onClick: props.onDelete }}
         onOpen={handleOpen}
         onSubmit={() => props.onSave({ name, category, notes, reps, sets, startTime, endTime })}
         onClose={props.onClose}
       >
         <Button variant={"outlined"} startIcon={<FormatListBulleted />} onClick={() => setDialogOpen(true)}>
-          Choose From Exercises
+          Choose an Exercise
         </Button>
         <TextField
           type={"text"}

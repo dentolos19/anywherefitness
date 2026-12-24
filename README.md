@@ -12,7 +12,7 @@ It is built with TanStack Start and MUI, and deployed with Alchemy as a Cloudfla
 - **Advertisements**: Publish fitness listings with a title and description.
 - **Activity Map**: Pick an activity beside a street map.
 - **Gym Workouts**: Build a workout list from exercises grouped by muscle group, with linked videos.
-- **Goals**: Add and remove personal fitness goals.
+- **Goals**: Set personal fitness goals, and keep the ones you completed.
 - **Accounts**: Register, sign in, and change your name and avatar.
 
 ## Tech Stack

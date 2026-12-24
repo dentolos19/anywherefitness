@@ -1,7 +1,8 @@
-import { Add, Flag, TaskAlt } from "@mui/icons-material";
+import { Add, CheckCircle, Flag, RadioButtonUnchecked } from "@mui/icons-material";
 import { IconButton, List, ListItem, ListItemButton, ListItemText, Tooltip, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { flushSync } from "react-dom";
 
 import { useApp } from "#/components/app-context";
 import { EmptyState, ListSkeleton, LoadError } from "#/components/data-states";
@@ -9,121 +10,119 @@ import Page, { Section } from "#/components/page";
 import ConfirmDialog from "#/dialogs/confirm-dialog";
 import GoalDialog from "#/dialogs/goal-dialog";
 import { getProfile, updateProfile } from "#/lib/database";
-import { formatDate, isPast } from "#/lib/format";
+import { formatDate, isPast, toDateValue } from "#/lib/format";
 import { createHead } from "#/lib/head";
 import { useResource } from "#/lib/hooks";
 import { type Goal } from "#/lib/types";
 
 export const Route = createFileRoute("/profile/goals")({ component: Goals, head: createHead("Goals") });
 
+/** A goal with its place in the saved list, since goals have no ID. */
+type Entry = { goal: Goal; index: number };
+
+const getToggleId = (index: number) => `goal-${index}`;
+
 function Goals() {
   const { notify, user } = useApp();
   const { data: profile, failed, reload, setData: setProfile } = useResource(() => getProfile(user?.id ?? ""));
   const [dialogOpen, setDialogOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [toggling, setToggling] = useState(false);
   // The goal the open dialog works on, or undefined for a new one.
-  const [selected, setSelected] = useState<number>();
+  const [selected, setSelected] = useState<Entry>();
 
   const goals = profile?.goals ?? [];
-  const goal = selected === undefined ? undefined : goals[selected];
+  const entries = goals.map((goal, index) => ({ goal, index }));
+  const open = entries.filter(({ goal }) => !goal.completed);
+  const completed = entries.filter(({ goal }) => goal.completed);
+  const empty = goals.length === 0;
 
   const save = async (value: Goal[]) => {
-    if (profile) setProfile(await updateProfile(profile.id, { goals: value }));
+    if (!profile) return;
+    const result = await updateProfile(profile.id, { goals: value });
+    flushSync(() => setProfile(result));
   };
 
-  const handleSave = (value: Goal) =>
-    save(goal ? goals.map((item, index) => (index === selected ? value : item)) : [...goals, value]);
+  const replace = (index: number, value: Goal) => save(goals.map((item, i) => (i === index ? value : item)));
 
-  const handleComplete = async () => {
-    await save(goals.filter((_, index) => index !== selected));
-    notify("Goal completed. Well done!", "success");
+  const handleSave = async (value: Goal) => {
+    await (selected ? replace(selected.index, value) : save([...goals, value]));
+    notify(selected ? "Changes saved." : "Goal added.", "success");
   };
 
-  const openDialog = (index?: number) => {
-    setSelected(index);
+  const handleToggle = async ({ goal, index }: Entry) => {
+    setToggling(true);
+    try {
+      await replace(index, { ...goal, completed: goal.completed ? undefined : toDateValue() });
+      // The goal moved to the other list, so the keyboard focus follows it.
+      document.getElementById(getToggleId(index))?.focus({ preventScroll: true });
+      notify(goal.completed ? "Goal reopened." : "Goal completed. Well done!", "success");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Something went wrong. Try again.", "error");
+    }
+    setToggling(false);
+  };
+
+  const handleDelete = async () => {
+    await save(goals.filter((_, index) => index !== selected?.index));
+    setDialogOpen(false);
+    notify("Goal deleted.", "success");
+  };
+
+  const openDialog = (entry?: Entry) => {
+    setSelected(entry);
     setDialogOpen(true);
   };
 
+  const action = { icon: <Add />, label: "New Goal", onClick: () => openDialog() };
+  // Ignores a second tap while the first is saved. Disabling the buttons would drop the keyboard focus.
+  const listProps = { onOpen: openDialog, onToggle: (entry: Entry) => !toggling && void handleToggle(entry) };
+
   return (
-    <Page
-      title={"Goals"}
-      parent={"/profile"}
-      action={profile && { icon: <Add />, label: "New Goal", onClick: () => openDialog() }}
-    >
-      <GoalDialog open={dialogOpen} data={goal} onSave={handleSave} onClose={() => setDialogOpen(false)} />
+    <Page title={"Goals"} parent={"/profile"} action={profile && !empty ? action : undefined}>
+      <GoalDialog
+        open={dialogOpen}
+        data={selected?.goal}
+        onDelete={() => setConfirming(true)}
+        onSave={handleSave}
+        onClose={() => setDialogOpen(false)}
+      />
       <ConfirmDialog
         open={confirming}
-        title={"Complete Goal?"}
-        description={"A completed goal is removed from your list. This cannot be undone."}
-        action={"Complete"}
-        onConfirm={handleComplete}
+        title={"Delete Goal?"}
+        description={"The goal and its notes will be removed from your list. This cannot be undone."}
+        action={"Delete"}
+        destructive
+        onConfirm={handleDelete}
         onClose={() => setConfirming(false)}
       />
       {profile ? (
-        goals.length > 0 ? (
-          <Section>
-            <List disablePadding>
-              {goals.map((item, index) => (
-                <ListItem
-                  key={index}
-                  divider={index < goals.length - 1}
-                  secondaryAction={
-                    <Tooltip title={"Complete"}>
-                      <IconButton
-                        aria-label={`Complete ${item.title}`}
-                        color={"primary"}
-                        edge={"end"}
-                        onClick={() => {
-                          setSelected(index);
-                          setConfirming(true);
-                        }}
-                      >
-                        <TaskAlt />
-                      </IconButton>
-                    </Tooltip>
-                  }
-                  disablePadding
-                >
-                  <ListItemButton sx={{ minHeight: 72 }} onClick={() => openDialog(index)}>
-                    <ListItemText
-                      disableTypography
-                      primary={<Typography sx={{ fontSize: "1.0625rem", fontWeight: 700 }}>{item.title}</Typography>}
-                      secondary={
-                        <>
-                          {item.description && (
-                            <Typography
-                              color={"textSecondary"}
-                              sx={{
-                                display: "-webkit-box",
-                                overflow: "hidden",
-                                WebkitBoxOrient: "vertical",
-                                WebkitLineClamp: 2,
-                              }}
-                            >
-                              {item.description}
-                            </Typography>
-                          )}
-                          {item.due && (
-                            <Typography
-                              color={isPast(item.due) ? "warning" : "textSecondary"}
-                              sx={{ fontWeight: isPast(item.due) ? 700 : 400 }}
-                            >
-                              {isPast(item.due) ? "Was due" : "Due"} {formatDate(item.due)}
-                            </Typography>
-                          )}
-                        </>
-                      }
-                      sx={{ overflowWrap: "anywhere", paddingRight: 2 }}
-                    />
-                  </ListItemButton>
-                </ListItem>
-              ))}
-            </List>
-          </Section>
-        ) : (
-          <EmptyState icon={<Flag />} title={"No Goals Yet"}>
+        empty ? (
+          <EmptyState action={action} icon={<Flag />} title={"No Goals Yet"}>
             Set something to work toward, with a date if it has one. Only you can see your goals.
           </EmptyState>
+        ) : (
+          <>
+            {open.length > 0 ? (
+              <Section>
+                <GoalList entries={open} {...listProps} />
+              </Section>
+            ) : (
+              <Typography color={"textSecondary"} sx={{ marginBottom: 3, paddingInline: 2 }}>
+                Every goal is completed. Add a new one when you are ready.
+              </Typography>
+            )}
+            {completed.length > 0 && (
+              <>
+                <Typography variant={"h2"} sx={{ marginBottom: 1, marginTop: 3, paddingInline: 2 }}>
+                  Completed
+                </Typography>
+                <Section>
+                  <GoalList entries={completed} {...listProps} />
+                </Section>
+              </>
+            )}
+          </>
         )
       ) : failed ? (
         <LoadError onRetry={reload}>Your goals could not be loaded.</LoadError>
@@ -131,5 +130,80 @@ function Goals() {
         <ListSkeleton height={72} label={"Loading Goals"} />
       )}
     </Page>
+  );
+}
+
+type GoalListProps = { entries: Entry[]; onOpen: (entry: Entry) => void; onToggle: (entry: Entry) => void };
+
+function GoalList(props: GoalListProps) {
+  return (
+    <List disablePadding>
+      {props.entries.map((entry, position) => {
+        const { goal, index } = entry;
+        return (
+          <ListItem
+            key={index}
+            divider={position < props.entries.length - 1}
+            secondaryAction={
+              <Tooltip title={goal.completed ? "Reopen" : "Complete"}>
+                <IconButton
+                  id={getToggleId(index)}
+                  aria-label={`${goal.completed ? "Reopen" : "Complete"} ${goal.title}`}
+                  color={"primary"}
+                  edge={"end"}
+                  onClick={() => props.onToggle(entry)}
+                >
+                  {goal.completed ? (
+                    <CheckCircle sx={{ fontSize: 28 }} />
+                  ) : (
+                    <RadioButtonUnchecked sx={{ fontSize: 28 }} />
+                  )}
+                </IconButton>
+              </Tooltip>
+            }
+            disablePadding
+          >
+            <ListItemButton sx={{ minHeight: 72 }} onClick={() => props.onOpen(entry)}>
+              <ListItemText
+                disableTypography
+                primary={
+                  <Typography
+                    color={goal.completed ? "textSecondary" : undefined}
+                    sx={{ fontSize: "1.0625rem", fontWeight: 700 }}
+                  >
+                    {goal.title}
+                  </Typography>
+                }
+                secondary={<GoalDetails goal={goal} />}
+                sx={{ overflowWrap: "anywhere", paddingRight: 2 }}
+              />
+            </ListItemButton>
+          </ListItem>
+        );
+      })}
+    </List>
+  );
+}
+
+function GoalDetails({ goal }: { goal: Goal }) {
+  if (goal.completed) return <Typography color={"textSecondary"}>Completed {formatDate(goal.completed)}</Typography>;
+  const late = goal.due ? isPast(goal.due) : false;
+
+  return (
+    <>
+      {goal.description && (
+        <Typography
+          color={"textSecondary"}
+          sx={{ display: "-webkit-box", overflow: "hidden", WebkitBoxOrient: "vertical", WebkitLineClamp: 2 }}
+        >
+          {goal.description}
+        </Typography>
+      )}
+      {goal.due && (
+        <Typography color={late ? "warning" : "textSecondary"} sx={{ fontWeight: late ? 700 : 400 }}>
+          {late ? "Was due" : "Due"} {formatDate(goal.due)}
+        </Typography>
+      )}
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { DeleteOutlined } from "@mui/icons-material";
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from "@mui/material";
 import { type FormEvent, type ReactNode, useId } from "react";
 
@@ -12,6 +13,8 @@ type FormDialogProps = {
   busy?: boolean;
   children: ReactNode;
   maxWidth?: "sm" | "xs";
+  /** Removes what the form edits. The label names it, such as "Delete Goal". */
+  remove?: { label: string; onClick: () => void };
   onOpen: () => void;
   onSubmit: () => Promise<unknown>;
   onClose: () => void;
@@ -61,6 +64,18 @@ export default function FormDialog(props: FormDialogProps) {
         <Stack spacing={2} sx={{ paddingTop: 1 }}>
           {props.description && <Typography color={"textSecondary"}>{props.description}</Typography>}
           {props.children}
+          {props.remove && (
+            <Button
+              type={"button"}
+              color={"error"}
+              startIcon={<DeleteOutlined />}
+              disabled={pending}
+              onClick={props.remove.onClick}
+              sx={{ alignSelf: "flex-start" }}
+            >
+              {props.remove.label}
+            </Button>
+          )}
         </Stack>
       </DialogContent>
       {error && (

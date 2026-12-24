@@ -33,15 +33,15 @@ function Advertisements() {
     feed.remove(id);
   };
 
+  // Deleting everything loaded leaves older ones to show.
+  const empty = feed.items?.length === 0 && !feed.more;
+  const action = { icon: <Add />, label: "New Ad", onClick: () => setOpen(true) };
+
   return (
-    <Page
-      title={"Advertisements"}
-      action={feed.items && { icon: <Add />, label: "New Ad", onClick: () => setOpen(true) }}
-    >
+    <Page title={"Advertisements"} action={feed.items && !empty ? action : undefined}>
       <PostAdvertisementDialog open={open} onPost={handlePost} onClose={() => setOpen(false)} />
       {feed.items ? (
-        // Deleting everything loaded leaves older ones to show.
-        feed.items.length > 0 || feed.more ? (
+        !empty ? (
           <>
             {feed.items.map((advertisement) => (
               <AdvertisementItem
@@ -57,7 +57,7 @@ function Advertisements() {
             )}
           </>
         ) : (
-          <EmptyState icon={<Campaign />} title={"No Advertisements Yet"}>
+          <EmptyState action={action} icon={<Campaign />} title={"No Advertisements Yet"}>
             Looking for company on a run or a partner for a match? Post an ad to invite others.
           </EmptyState>
         )

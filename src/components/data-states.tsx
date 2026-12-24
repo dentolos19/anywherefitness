@@ -1,6 +1,8 @@
 import { Alert, Box, Button, Skeleton, Stack, Typography } from "@mui/material";
 import { type ReactNode } from "react";
 
+import { type PageAction } from "#/components/page";
+
 export function ListSkeleton(props: { height: number; label: string }) {
   return (
     <Stack role={"status"} aria-label={props.label} spacing={{ xs: 1, sm: 2 }}>
@@ -33,11 +35,16 @@ export function LoadError(props: { children: string; onRetry: () => void }) {
   );
 }
 
-/** Says what will be here and how to start. */
-export function EmptyState(props: { children: string; icon: ReactNode; title: string }) {
+/** Says what will be here and how to start. Its button takes the place of the page's own action. */
+export function EmptyState(props: { action: PageAction; children: string; icon: ReactNode; title: string }) {
   return (
     <Box
-      sx={{ "& svg": { color: "primary.main", fontSize: 48 }, paddingBlock: 6, paddingInline: 3, textAlign: "center" }}
+      sx={{
+        "& > svg": { color: "primary.main", fontSize: 48 },
+        paddingBlock: 6,
+        paddingInline: 3,
+        textAlign: "center",
+      }}
     >
       {props.icon}
       <Typography variant={"h2"} component={"p"} sx={{ marginBlock: 1 }}>
@@ -46,6 +53,15 @@ export function EmptyState(props: { children: string; icon: ReactNode; title: st
       <Typography color={"textSecondary"} sx={{ marginInline: "auto", maxWidth: 360 }}>
         {props.children}
       </Typography>
+      <Button
+        variant={"contained"}
+        size={"large"}
+        startIcon={props.action.icon}
+        onClick={props.action.onClick}
+        sx={{ marginTop: 3 }}
+      >
+        {props.action.label}
+      </Button>
     </Box>
   );
 }

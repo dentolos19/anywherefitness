@@ -12,7 +12,10 @@ export const isGoals = (value: unknown): value is Goal[] =>
   Array.isArray(value) &&
   value.length <= MAX_LIST_ITEMS &&
   value.every(
-    (item) => isRecord(item) && typeof item.title === "string" && hasFields(item, "string", ["description", "due"]),
+    (item) =>
+      isRecord(item) &&
+      typeof item.title === "string" &&
+      hasFields(item, "string", ["completed", "description", "due"]),
   );
 
 const hasCounts = (value: Record<string, unknown>, fields: string[]) =>
