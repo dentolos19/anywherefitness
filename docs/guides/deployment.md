@@ -23,7 +23,7 @@
 
 The `production` stage adopts the database and bucket deployed before Alchemy under these names, keeping their data. The App is a new Worker, `anywherefitness-app`, which replaces the `anywherefitness` Worker that the `cf` CLI deployed; never give it the name of a live Worker, since Alchemy would conflict with it.
 
-Deployed stages keep their state in Cloudflare, in the `anywherefitness-state` Worker, so CI and every machine with the Cloudflare credentials share it. State is encrypted with `ALCHEMY_PASSWORD`; keep it in a password manager, since losing it loses access to the state. The deployment token needs access to Workers Scripts, Workers KV, D1, R2, and the `dennise.me` zone's Workers routes and custom domains.
+Deployed stages keep their state in the `denizen-state` Worker at `state.dennise.me`, which every project shares and the Denizen repository provisions, so CI and every machine with the Cloudflare credentials use the same state. State is encrypted with `ALCHEMY_PASSWORD`; keep it in a password manager, since losing it loses access to the state. The deployment token needs access to Workers Scripts, Workers KV, D1, R2, and the `dennise.me` zone's Workers routes and custom domains.
 
 ## Credentials
 

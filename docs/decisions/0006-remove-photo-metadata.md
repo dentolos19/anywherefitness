@@ -9,9 +9,9 @@ Phones write the place a photo was taken into the file. Uploads were stored as t
 
 ## Decision
 
-- **On the Server**: [`cleanImage`](../../src/lib/image.ts) reads the image type from the bytes and rebuilds the file without its metadata, comments, and trailing data. It keeps the pixels, the color profile, and the orientation. A request cannot skip it.
+- **On the Server**: [`cleanImage`](../../src/lib/image.server.ts) reads the image type from the bytes and rebuilds the file without its metadata, comments, and trailing data. It keeps the pixels, the color profile, and the orientation. A request cannot skip it.
 - **Accepted Types**: JPEG, PNG, WebP, and GIF. Anything else is refused with 400, since the server cannot clean it.
-- **Older Uploads**: [`getAsset`](../../src/lib/database/assets.ts) cleans an image stored before this decision when it serves it. New objects carry `clean: "true"` in their R2 metadata and are served as stored.
+- **Older Uploads**: [`getAsset`](../../src/lib/assets.server.ts) cleans an image stored before this decision when it serves it. New objects carry `clean: "true"` in their R2 metadata and are served as stored.
 - **In the Browser**: [`preparePhoto`](../../src/lib/photo.ts) shrinks photos to 1920 pixels on the longest side before the upload, which also converts formats such as HEIC where the browser can open them.
 - **Size Limit**: 10 MB instead of 50 MB.
 

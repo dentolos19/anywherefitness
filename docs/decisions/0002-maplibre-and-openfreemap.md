@@ -20,5 +20,5 @@ Alternatives considered:
 ## Consequences
 
 - The app has no secrets, so `.env.template`, the Worker's secret binding, and the deploy workflow's secrets step are gone.
-- MapLibre 6 ships only ES modules and loads its worker from a URL, which [`map-view.tsx`](../../src/components/map-view.tsx) sets with Vite's `?worker&url` import.
+- MapLibre 6 ships only ES modules and loads its worker from a URL, which [`map-view.tsx`](../../src/routes/track/-components/map-view.tsx) sets with Vite's `?worker&url` import.
 - OpenFreeMap is a donation-funded public instance with no uptime guarantee. If it becomes unreliable, switch the style URL to a self-hosted OpenFreeMap or PMTiles style.

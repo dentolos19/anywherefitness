@@ -11,11 +11,11 @@ Anywhere Fitness encourages healthy living by combining a fitness community with
 
 ## Core Features
 
-- **Accounts**: Users register with a name, username, email, and password, then sign in with their username. Sessions are stored in D1 and kept in an HTTP-only cookie. See [`src/lib/database/auth.ts`](src/lib/database/auth.ts).
+- **Accounts**: Users register with a name, username, email, and password, then sign in with their username. Sessions are stored in D1 and kept in an HTTP-only cookie. See [`src/lib/auth.server.ts`](src/lib/auth.server.ts).
 - **Community Feed**: The home page lists posts with a message and an optional photo, newest first, 20 at a time. Authors can delete their own posts.
 - **Advertisements**: Users publish listings with a title and description, listed like posts. Authors can delete their own listings.
-- **Tracking**: The track page shows a map and lets users pick an activity, shown beside it, from [`src/data/activities.json`](src/data/activities.json). The choice stays in the address, so a reload keeps it.
-- **Gym Workouts**: Users build a workout list from exercises in [`src/data/workouts.json`](src/data/workouts.json), grouped by muscle group with linked videos and a search. A workout named after one of them keeps its video, and the list also shows its notes. It is saved to their profile.
+- **Tracking**: The track page shows a map and lets users pick an activity, shown beside it, from [`src/lib/data/activities.json`](src/lib/data/activities.json). The choice stays in the address, so a reload keeps it.
+- **Gym Workouts**: Users build a workout list from exercises in [`src/lib/data/workouts.json`](src/lib/data/workouts.json), grouped by muscle group with linked videos and a search. A workout named after one of them keeps its video, and the list also shows its notes. It is saved to their profile.
 - **Goals**: Users add, edit, complete, reopen, and delete personal goals, saved to their profile. Completed goals stay in a list of their own with the day they were completed.
 - **Settings**: Users change their name and avatar, choose a light, dark, or automatic appearance, and sign out. The appearance is saved in the browser.
 - **About**: Explains what the app is, what is missing, and who can see what. It opens without an account.
