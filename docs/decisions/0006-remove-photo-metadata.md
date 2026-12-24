@@ -25,5 +25,5 @@ Alternatives considered:
 
 - The app needs no migration, binding, or dependency for this.
 - The original file with its metadata stays in R2 for older uploads, although it is never served. Cleaning the stored objects would take a one-time script against production.
-- Older uploads in other formats, such as AVIF, HEIC, or SVG, are served unchanged and can still hold a location.
+- Older uploads in other formats, such as AVIF, HEIC, or SVG, are served unchanged and can still hold a location. An SVG can also hold scripts, so every file is served with a sandboxed policy that allows none, and an SVG opened on its own downloads. A stored type that is not a known image is served as plain data.
 - An animated GIF is not shrunk, so it is the only upload likely to reach the limit.

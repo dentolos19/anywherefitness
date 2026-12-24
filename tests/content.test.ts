@@ -44,10 +44,34 @@ test("uploaded files cannot execute as same-origin documents", async () => {
   const response = await call("GET", "files/$", { cookie }, { _splat: "old" });
   expect(response.status).toBe(200);
   expect(response.headers.get("Content-Type")).toBe("image/svg+xml");
-  expect(response.headers.get("Content-Security-Policy")).toBe("sandbox");
+  // `sandbox` without `allow-scripts` or `allow-same-origin` keeps scripts off and the site's origin out of reach.
+  const policy = response.headers.get("Content-Security-Policy")?.split("; ");
+  expect(policy).toContain("sandbox");
+  expect(policy).toContain("default-src 'none'");
+  expect(response.headers.get("Content-Disposition")).toBe("attachment");
+  expect(await response.text()).toBe(svg);
   expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
   expect((await call("GET", "files/$", {}, { _splat: "old" })).status).toBe(401);
   expect((await call("GET", "files/$", { cookie }, { _splat: "missing" })).status).toBe(404);
+});
+
+test("a file stored before uploads were checked keeps its image type and never becomes a page", async () => {
+  const { cookie } = await signUp("casey");
+  const cases = [
+    ["image/avif", "image/avif", "inline"],
+    ["image/heic", "image/heic", "inline"],
+    ["IMAGE/SVG+XML; charset=utf-8", "image/svg+xml", "attachment"],
+    ["text/html", "application/octet-stream", "attachment"],
+    ["application/xhtml+xml", "application/octet-stream", "attachment"],
+    ["", "application/octet-stream", "attachment"],
+  ];
+  for (const [index, [stored, type, disposition]] of cases.entries()) {
+    await storeOldFile(String(index), svg, stored);
+    const { headers } = await call("GET", "files/$", { cookie }, { _splat: String(index) });
+    expect(headers.get("Content-Type")).toBe(type);
+    expect(headers.get("Content-Disposition")).toBe(disposition);
+    expect(headers.get("Content-Security-Policy")).toContain("sandbox");
+  }
 });
 
 test("nobody receives the location or camera details inside someone's photo", async () => {
@@ -201,7 +225,12 @@ test("a profile accepts only goals and workouts the app can show", async () => {
   ])
     expect(await update(changes)).toBe(400);
   expect(await update({ goals: [{ description: "x".repeat(300_000), title: "Run" }] })).toBe(413);
-  expect(await update({ goals: [{ title: "Run" }], workouts: [{ name: "Squat", reps: null, sets: 3 }] })).toBe(200);
+  expect(
+    await update({
+      goals: [{ title: "Run" }],
+      workouts: [{ name: "Squat", reps: null, sets: 3 }],
+    }),
+  ).toBe(200);
 
   const other = await signUp("robin");
   expect((await call("PATCH", "profile", { cookie: other.cookie, json: { goals: [], id } })).status).toBe(404);

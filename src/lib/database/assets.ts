@@ -48,6 +48,26 @@ export async function deleteAsset(id: string) {
   await getDatabase().delete(asset).where(eq(asset.id, id));
 }
 
+/**
+ * The formats a stored file may be served as. Files from before the app checked uploads can claim any type, such as
+ * HTML, and those are served as plain data.
+ */
+const IMAGE_TYPES = new Set([
+  "image/avif",
+  "image/gif",
+  "image/heic",
+  "image/heif",
+  "image/jpeg",
+  "image/png",
+  "image/svg+xml",
+  "image/webp",
+]);
+
+function getSafeType(value = "") {
+  const type = value.split(";")[0].trim().toLowerCase();
+  return IMAGE_TYPES.has(type) ? type : "application/octet-stream";
+}
+
 export async function getAsset(id: string) {
   const [record] = await getDatabase().select().from(asset).where(eq(asset.id, id)).limit(1);
   const object = await getBucket().get(id);
@@ -57,7 +77,7 @@ export async function getAsset(id: string) {
     return undefined;
   }
 
-  const type = record?.type || object.httpMetadata?.contentType || "application/octet-stream";
+  const type = getSafeType(record?.type || object.httpMetadata?.contentType);
   if (object.customMetadata?.clean) return { body: object.body, etag: object.httpEtag, size: object.size, type };
 
   const bytes = new Uint8Array(await object.arrayBuffer());
