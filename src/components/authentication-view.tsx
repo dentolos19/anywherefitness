@@ -1,5 +1,5 @@
 import { Visibility, VisibilityOff } from "@mui/icons-material";
-import { Alert, Box, Button, IconButton, InputAdornment, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, IconButton, InputAdornment, Link, Stack, TextField, Typography } from "@mui/material";
 import { type ComponentProps, type FormEvent, useState } from "react";
 
 import { useAction } from "#/hooks/use-action";
@@ -161,6 +161,17 @@ export default function AuthenticationView() {
           <Button type={"submit"} variant={"contained"} size={"large"} loading={pending} sx={{ minHeight: 56 }}>
             {registering ? "Create Account" : "Sign In"}
           </Button>
+          <Typography variant={"body2"} color={"textSecondary"} sx={{ textAlign: "center" }}>
+            By {registering ? "creating an account" : "signing in"}, you agree to the{" "}
+            <Link href={"https://dennise.me/terms"} rel={"noopener"} target={"_blank"}>
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link href={"https://dennise.me/privacy"} rel={"noopener"} target={"_blank"}>
+              Privacy Policy
+            </Link>
+            .
+          </Typography>
         </Stack>
         <Box
           sx={{

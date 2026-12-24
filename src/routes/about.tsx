@@ -92,7 +92,16 @@ function About() {
           <Link href={"https://github.com/dentolos19/anywherefitness/issues"} rel={"noopener"} target={"_blank"}>
             GitHub
           </Link>
-          .
+          , or email <Link href={"mailto:dennise@dennise.me"}>dennise@dennise.me</Link>.
+        </Typography>
+      </Section>
+      <Section padded>
+        <Typography variant={"h2"} gutterBottom>
+          Privacy and Terms
+        </Typography>
+        <Typography>
+          Read the <Link href={"https://dennise.me/privacy"}>Privacy Policy</Link> and the{" "}
+          <Link href={"https://dennise.me/terms"}>Terms of Service</Link>, which cover every app by Dennise.
         </Typography>
       </Section>
     </Page>
