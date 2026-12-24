@@ -11,12 +11,12 @@ import { useApp } from "#/hooks/use-app";
 import { useResource } from "#/hooks/use-resource";
 import { getProfile, updateProfile } from "#/lib/client";
 import { formatDate, isPast, toDateValue } from "#/lib/format";
+import { pageHead } from "#/lib/seo";
 import { type Goal } from "#/lib/types";
-import { createHead } from "#/lib/utils";
 
 import GoalDialog from "./-components/goal-dialog";
 
-export const Route = createFileRoute("/profile/goals")({ component: Goals, head: createHead("Goals") });
+export const Route = createFileRoute("/profile/goals")({ component: Goals, head: () => pageHead("Goals") });
 
 /** A goal with its place in the saved list, since goals have no ID. */
 type Entry = { goal: Goal; index: number };

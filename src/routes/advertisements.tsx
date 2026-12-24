@@ -8,14 +8,14 @@ import Page from "#/components/ui/page";
 import { useApp } from "#/hooks/use-app";
 import { useFeed } from "#/hooks/use-feed";
 import { createAdvertisement, deleteAdvertisement, getAdvertisements } from "#/lib/client";
-import { createHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 import AdvertisementDialog from "./-components/advertisement-dialog";
 import AdvertisementItem from "./-components/advertisement-item";
 
 export const Route = createFileRoute("/advertisements")({
   component: Advertisements,
-  head: createHead("Advertisements"),
+  head: () => pageHead("Advertisements"),
 });
 
 function Advertisements() {

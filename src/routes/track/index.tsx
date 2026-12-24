@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { useApp } from "#/hooks/use-app";
 import activities from "#/lib/data/activities.json";
-import { createHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 import ActivityIcon from "./-components/activity-icon";
 import MapView from "./-components/map-view";
@@ -13,7 +13,7 @@ type TrackSearch = { activity?: string };
 
 export const Route = createFileRoute("/track/")({
   component: Track,
-  head: createHead("Track"),
+  head: () => pageHead("Track"),
   // Kept in the address, so the choice survives a reload and a visit to the gym page.
   validateSearch: ({ activity }: Record<string, unknown>): TrackSearch =>
     activities.some(({ name }) => name === activity) ? { activity: activity as string } : {},

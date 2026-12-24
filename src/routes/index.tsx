@@ -8,11 +8,12 @@ import Page from "#/components/ui/page";
 import { useApp } from "#/hooks/use-app";
 import { useFeed } from "#/hooks/use-feed";
 import { createPost, deletePost, getPosts } from "#/lib/client";
+import { homeHead } from "#/lib/seo";
 
 import PostDialog from "./-components/post-dialog";
 import PostItem from "./-components/post-item";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({ component: Home, head: homeHead });
 
 function Home() {
   const { notify } = useApp();

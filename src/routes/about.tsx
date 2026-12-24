@@ -2,7 +2,7 @@ import { Box, Link, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 
 import Page, { Section } from "#/components/ui/page";
-import { createHead } from "#/lib/utils";
+import { publicHead } from "#/lib/seo";
 
 const questions = [
   {
@@ -25,7 +25,15 @@ const questions = [
   },
 ];
 
-export const Route = createFileRoute("/about")({ component: About, head: createHead("About") });
+export const Route = createFileRoute("/about")({
+  component: About,
+  head: () =>
+    publicHead(
+      "/about",
+      "About",
+      "How Anywhere Fitness brings a fitness community and simple workout tracking together.",
+    ),
+});
 
 function About() {
   return (

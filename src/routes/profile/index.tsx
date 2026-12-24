@@ -9,7 +9,7 @@ import { useApp } from "#/hooks/use-app";
 import { useResource } from "#/hooks/use-resource";
 import { getProfile, type Profile as ProfileRecord } from "#/lib/client";
 import { formatGoals } from "#/lib/format";
-import { createHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 type ProfileLink = {
   icon: ReactNode;
@@ -30,7 +30,7 @@ const links: ProfileLink[] = [
   { icon: <Info />, label: "About", url: "/about" },
 ];
 
-export const Route = createFileRoute("/profile/")({ component: Profile, head: createHead("Profile") });
+export const Route = createFileRoute("/profile/")({ component: Profile, head: () => pageHead("Profile") });
 
 function Profile() {
   const { user } = useApp();

@@ -61,7 +61,7 @@ export default function AuthenticationView() {
       >
         <Box
           component={"img"}
-          src={"/android-chrome-512x512.png"}
+          src={"/icon.png"}
           alt={""}
           // The header already shows the logo where the panel is short.
           sx={{ display: { xs: "none", md: "block" }, height: 200, width: 200 }}

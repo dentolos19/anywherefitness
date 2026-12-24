@@ -10,9 +10,9 @@ import UserAvatar from "#/components/ui/user-avatar";
 import { useApp } from "#/hooks/use-app";
 import { logoutUser, updateUser } from "#/lib/client";
 import { TEXT_LIMITS } from "#/lib/limits";
-import { createHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
-export const Route = createFileRoute("/settings")({ component: Settings, head: createHead("Settings") });
+export const Route = createFileRoute("/settings")({ component: Settings, head: () => pageHead("Settings") });
 
 function Settings() {
   const { notify, user, setUser } = useApp();

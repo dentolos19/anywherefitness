@@ -2,7 +2,7 @@ import { Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 
 import Page, { Section } from "#/components/ui/page";
-import { createHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 const notifications = [
   {
@@ -12,7 +12,10 @@ const notifications = [
   },
 ];
 
-export const Route = createFileRoute("/notifications")({ component: Notifications, head: createHead("Notifications") });
+export const Route = createFileRoute("/notifications")({
+  component: Notifications,
+  head: () => pageHead("Notifications"),
+});
 
 function Notifications() {
   return (

@@ -4,7 +4,7 @@ import { Box, Typography } from "@mui/material";
 export default function Brand() {
   return (
     <Box sx={{ alignItems: "center", display: "flex", gap: 1.25 }}>
-      <img src={"/android-chrome-192x192.png"} alt={""} width={40} height={40} />
+      <img src={"/icon-192.png"} alt={""} width={40} height={40} />
       <Typography
         component={"span"}
         sx={{

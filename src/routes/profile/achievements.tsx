@@ -3,7 +3,7 @@ import { Box, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 
 import Page, { Section } from "#/components/ui/page";
-import { createHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 const sections = [
   {
@@ -65,7 +65,7 @@ const sections = [
 
 export const Route = createFileRoute("/profile/achievements")({
   component: Achievements,
-  head: createHead("Achievements"),
+  head: () => pageHead("Achievements"),
 });
 
 function Achievements() {

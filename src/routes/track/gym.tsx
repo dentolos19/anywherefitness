@@ -11,12 +11,12 @@ import { useResource } from "#/hooks/use-resource";
 import { getProfile, updateProfile } from "#/lib/client";
 import { getExerciseUrl } from "#/lib/exercises";
 import { formatCount, formatTimeRange } from "#/lib/format";
+import { pageHead } from "#/lib/seo";
 import { type Workout } from "#/lib/types";
-import { createHead } from "#/lib/utils";
 
 import WorkoutDialog from "./-components/workout-dialog";
 
-export const Route = createFileRoute("/track/gym")({ component: Gym, head: createHead("Gym Workouts") });
+export const Route = createFileRoute("/track/gym")({ component: Gym, head: () => pageHead("Gym Workouts") });
 
 function Gym() {
   const { notify, user } = useApp();
