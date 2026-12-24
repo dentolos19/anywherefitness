@@ -1,13 +1,11 @@
-import { ExpandMore, FitnessCenter, MonitorHeart, MusicNote, PlayArrow } from "@mui/icons-material";
-import { Box, Button, Typography } from "@mui/material";
+import { FitnessCenter, MonitorHeart, MusicNote } from "@mui/icons-material";
+import { Box, Button, ToggleButton, Typography } from "@mui/material";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
 
 import ActivityIcon from "#/components/activity-icon";
 import { useApp } from "#/components/app-context";
 import MapView from "#/components/map-view";
 import activities from "#/data/activities.json";
-import ActivitiesDialog from "#/dialogs/activities-dialog";
 import { createHead } from "#/lib/head";
 
 type TrackSearch = { activity?: string };
@@ -17,41 +15,27 @@ export const Route = createFileRoute("/track/")({
   head: createHead("Track"),
   // Kept in the address, so the choice survives a reload and a visit to the gym page.
   validateSearch: ({ activity }: Record<string, unknown>): TrackSearch =>
-    activities.some(({ name }) => name === activity && name !== "None") ? { activity: activity as string } : {},
+    activities.some(({ name }) => name === activity) ? { activity: activity as string } : {},
 });
-
-const secondaryStyle = {
-  "& .MuiButton-startIcon": { margin: 0 },
-  flex: 1,
-  flexDirection: "column",
-  gap: 0.25,
-  lineHeight: 1.2,
-  minHeight: 64,
-  paddingInline: 1,
-};
 
 function Track() {
   const { notify } = useApp();
   const { activity } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const [open, setOpen] = useState(false);
 
-  const handleClose = (value: string | undefined) => {
-    setOpen(false);
-    if (value) void navigate({ replace: true, search: value === "None" ? {} : { activity: value } });
-  };
+  // Choosing the current activity again clears it.
+  const handleChoose = (value: string) =>
+    void navigate({ replace: true, search: value === activity ? {} : { activity: value } });
 
   return (
     <Box
       sx={{
-        display: "flex",
+        display: { xs: "flex", sm: "grid" },
         flexDirection: "column",
         minHeight: "calc(100dvh - var(--header-height) - var(--bottom-inset))",
-        position: "relative",
       }}
     >
-      <ActivitiesDialog open={open} selected={activity} onClose={handleClose} />
-      <Box sx={{ flex: 1, minHeight: 140, position: "relative" }}>
+      <Box sx={{ flex: 1, gridArea: { sm: "1 / 1" }, minHeight: 200, position: "relative" }}>
         <Box sx={{ inset: 0, position: "absolute" }}>
           <MapView />
         </Box>
@@ -63,46 +47,64 @@ function Track() {
           bgcolor: "background.paper",
           borderRadius: { sm: 1 },
           boxShadow: { sm: 6 },
-          left: { sm: 16 },
+          // Shares a grid cell with the map, so the map grows when the panel is taller than a sideways phone.
+          alignSelf: { sm: "start" },
+          gridArea: { sm: "1 / 1" },
+          margin: { sm: 2 },
           padding: 2,
-          position: { sm: "absolute" },
-          top: { sm: 16 },
+          position: "relative",
           width: { sm: 340 },
         }}
       >
-        <Typography variant={"h1"} id={"track-title"} sx={{ marginBottom: 1.5 }}>
+        <Typography variant={"h1"} id={"track-title"}>
           Track
         </Typography>
-        <Button
-          variant={activity ? "outlined" : "contained"}
-          size={"large"}
-          fullWidth
-          aria-haspopup={"dialog"}
-          aria-label={activity && `Activity: ${activity}. Change`}
-          startIcon={activity ? <ActivityIcon name={activity} /> : <PlayArrow />}
-          endIcon={activity && <ExpandMore />}
-          onClick={() => setOpen(true)}
-          sx={{
-            fontSize: "1.125rem",
-            minHeight: 60,
-            ...(activity && { "& .MuiButton-endIcon": { marginLeft: "auto" }, justifyContent: "flex-start" }),
-          }}
+        <Typography role={"status"} color={"textSecondary"} sx={{ marginBottom: 1.5, marginTop: 0.5 }}>
+          {activity ? "Your route and time are not recorded yet." : "Choose an activity."}
+        </Typography>
+        <Box
+          role={"group"}
+          aria-label={"Activity"}
+          sx={{ display: "grid", gap: 1, gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}
         >
-          {activity ?? "Choose an Activity"}
+          {activities.map(({ name }) => (
+            <ToggleButton
+              key={name}
+              value={name}
+              aria-label={name}
+              selected={name === activity}
+              onClick={() => handleChoose(name)}
+              sx={{
+                "& svg": { color: "primary.main", fontSize: 28 },
+                color: "text.primary",
+                flexDirection: "column",
+                gap: 0.5,
+                lineHeight: 1.15,
+                minHeight: 76,
+                paddingInline: 0.5,
+              }}
+            >
+              <ActivityIcon name={name} />
+              {/* The full name, with its example, is too long for a tile. */}
+              {name.split(" (")[0]}
+            </ToggleButton>
+          ))}
+        </Box>
+        <Button
+          component={Link}
+          to={"/track/gym"}
+          variant={"outlined"}
+          fullWidth
+          startIcon={<FitnessCenter />}
+          sx={{ marginTop: 1.5 }}
+        >
+          Gym Workouts
         </Button>
-        {activity && (
-          <Typography color={"textSecondary"} sx={{ marginTop: 1 }} role={"status"}>
-            Your route and time are not recorded yet.
-          </Typography>
-        )}
-        <Box sx={{ display: "flex", gap: 1, marginTop: 1.5 }}>
-          <Button component={Link} to={"/track/gym"} startIcon={<FitnessCenter />} sx={secondaryStyle}>
-            Gym
-          </Button>
+        <Box sx={{ color: "text.secondary", display: "flex", gap: 1, marginBottom: -1, marginTop: 0.5 }}>
           <Button
             color={"inherit"}
             startIcon={<MonitorHeart />}
-            sx={{ ...secondaryStyle, color: "text.secondary" }}
+            sx={{ flex: 1 }}
             onClick={() => notify("Heart rate monitoring is not available yet.")}
           >
             Heart Rate
@@ -110,7 +112,7 @@ function Track() {
           <Button
             color={"inherit"}
             startIcon={<MusicNote />}
-            sx={{ ...secondaryStyle, color: "text.secondary" }}
+            sx={{ flex: 1 }}
             onClick={() => notify("Music is not available yet.")}
           >
             Music

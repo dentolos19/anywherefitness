@@ -1,5 +1,4 @@
 import {
-  Block,
   DirectionsRun,
   DirectionsWalk,
   Hiking,
@@ -13,7 +12,6 @@ import {
 const icons: Record<string, SvgIconComponent> = {
   Hiking,
   "Mountain Biking": PedalBike,
-  None: Block,
   "Rowing (e.g. Kayaking)": Rowing,
   Running: DirectionsRun,
   Swimming: Pool,
