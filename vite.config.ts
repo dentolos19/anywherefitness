@@ -4,7 +4,7 @@ import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 // Alchemy's `Website.Vite` resource injects the Cloudflare Vite plugin, so this config only registers the app's own.
-const config = defineConfig({
+export default defineConfig({
   server: {
     port: 3000,
     strictPort: true,
@@ -18,5 +18,3 @@ const config = defineConfig({
   },
   plugins: [tanstackStart(), viteReact(), tailwindcss()],
 });
-
-export default config;

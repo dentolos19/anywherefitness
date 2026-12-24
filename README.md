@@ -29,8 +29,8 @@ It is built with TanStack Start and MUI, and deployed with Alchemy as a Cloudfla
 
 ### Prerequisites
 
-- [Bun](https://bun.sh) 1.4 or newer
-- [Node.js](https://nodejs.org) 24 or newer
+- [Bun](https://bun.sh) 1.5 or newer
+- [Node.js](https://nodejs.org) 22.23 or newer
 - [Just](https://just.systems)
 
 ### Setup

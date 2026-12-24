@@ -1,7 +1,7 @@
 {
   "include": ["src", "scripts", "tests", "*.config.ts", "alchemy.run.ts"],
   "compilerOptions": {
-    "target": "es2022",
+    "target": "es2023",
     "module": "esnext",
     "moduleResolution": "bundler",
     "strict": true,
@@ -9,7 +9,7 @@
     "paths": {
       "#/*": ["./src/*"]
     },
-    "types": ["bun", "vite/client", "@cloudflare/workers-types", "@tanstack/react-start"],
+    "types": ["bun", "vite/client", "@cloudflare/workers-types"],
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
