@@ -9,7 +9,7 @@
     "paths": {
       "#/*": ["./src/*"]
     },
-    "types": ["bun", "vite/client", "@cloudflare/workers-types"],
+    "types": ["bun", "vite/client", "@cloudflare/workers-types", "@tanstack/react-start"],
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
