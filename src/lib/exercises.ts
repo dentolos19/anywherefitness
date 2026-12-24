@@ -1,9 +1,7 @@
-import groups from "#/data/workouts.json";
-
-export type ExerciseGroup = (typeof groups)[number];
+import groups from "#/lib/data/workouts.json";
 
 /** Finds exercises by their name or muscle group, and keeps the groups they belong to. */
-export function findExercises(query: string): ExerciseGroup[] {
+export function findExercises(query: string) {
   const text = query.trim().toLowerCase();
   if (!text) return groups;
   return groups

@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 
+import { getBucket, getDatabase } from "#/lib/database";
 import { asset } from "#/lib/database/schema";
-import { getBucket, getDatabase } from "#/lib/database/server";
 import { HttpError, logError } from "#/lib/http.server";
-import { cleanImage } from "#/lib/image";
+import { cleanImage } from "#/lib/image.server";
 import { MAX_ASSET_LABEL, MAX_ASSET_SIZE } from "#/lib/limits";
 
 /** A form with one asset, leaving room for its text fields and boundaries. */

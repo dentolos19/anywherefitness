@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
 
-import { createSession, verifyPassword } from "#/lib/database/auth";
+import { createSession, verifyPassword } from "#/lib/auth.server";
+import { getDatabase } from "#/lib/database";
 import { user } from "#/lib/database/schema";
-import { getDatabase } from "#/lib/database/server";
 import { errorResponse, methodNotAllowed, readJson } from "#/lib/http.server";
-import { limitSignIn } from "#/lib/rate-limit";
+import { limitSignIn } from "#/lib/rate-limit.server";
 
 async function POST({ request }: { request: Request }) {
   try {

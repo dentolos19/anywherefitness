@@ -2,15 +2,16 @@ import { Add, Campaign } from "@mui/icons-material";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-import AdvertisementItem from "#/components/advertisement-item";
-import { useApp } from "#/components/app-context";
-import { EmptyState, ListSkeleton, LoadError } from "#/components/data-states";
-import OlderButton from "#/components/older-button";
-import Page from "#/components/page";
-import PostAdvertisementDialog from "#/dialogs/post-advertisement-dialog";
-import { createAdvertisement, deleteAdvertisement, getAdvertisements } from "#/lib/database";
-import { createHead } from "#/lib/head";
-import { useFeed } from "#/lib/hooks";
+import { EmptyState, ListSkeleton, LoadError } from "#/components/ui/data-states";
+import OlderButton from "#/components/ui/older-button";
+import Page from "#/components/ui/page";
+import { useApp } from "#/hooks/use-app";
+import { useFeed } from "#/hooks/use-feed";
+import { createAdvertisement, deleteAdvertisement, getAdvertisements } from "#/lib/client";
+import { createHead } from "#/lib/utils";
+
+import AdvertisementDialog from "./-components/advertisement-dialog";
+import AdvertisementItem from "./-components/advertisement-item";
 
 export const Route = createFileRoute("/advertisements")({
   component: Advertisements,
@@ -39,7 +40,7 @@ function Advertisements() {
 
   return (
     <Page title={"Advertisements"} action={feed.items && !empty ? action : undefined}>
-      <PostAdvertisementDialog open={open} onPost={handlePost} onClose={() => setOpen(false)} />
+      <AdvertisementDialog open={open} onPost={handlePost} onClose={() => setOpen(false)} />
       {feed.items ? (
         !empty ? (
           <>

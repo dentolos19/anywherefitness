@@ -2,8 +2,8 @@ import { Lock } from "@mui/icons-material";
 import { Box, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 
-import Page, { Section } from "#/components/page";
-import { createHead } from "#/lib/head";
+import Page, { Section } from "#/components/ui/page";
+import { createHead } from "#/lib/utils";
 
 const sections = [
   {

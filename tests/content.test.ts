@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "bun:test";
 
-import { call, env, limiter, resetWorker, signUp } from "./worker";
+import { call, env, limiter, resetWorker, signUp } from "./helpers/worker";
 
 beforeEach(resetWorker);
 

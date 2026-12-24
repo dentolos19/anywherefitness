@@ -5,7 +5,6 @@ import {
   PedalBike,
   Pool,
   Rowing,
-  SportsScore,
   type SvgIconComponent,
 } from "@mui/icons-material";
 
@@ -20,6 +19,6 @@ const icons: Record<string, SvgIconComponent> = {
 
 /** The symbol of an activity from `activities.json`. */
 export default function ActivityIcon(props: { name: string }) {
-  const Icon = icons[props.name] ?? SportsScore;
+  const Icon = icons[props.name];
   return <Icon />;
 }

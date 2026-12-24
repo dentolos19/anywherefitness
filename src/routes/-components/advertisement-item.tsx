@@ -1,10 +1,10 @@
 import { BackHandOutlined, ModeCommentOutlined } from "@mui/icons-material";
 import { Box, Button, Typography } from "@mui/material";
 
-import { useApp } from "#/components/app-context";
 import ContentHeader from "#/components/content-header";
-import { Section } from "#/components/page";
-import { type Advertisement } from "#/lib/database";
+import { Section } from "#/components/ui/page";
+import { useApp } from "#/hooks/use-app";
+import { type Advertisement } from "#/lib/client";
 
 type AdvertisementItemProps = {
   advertisement: Advertisement;

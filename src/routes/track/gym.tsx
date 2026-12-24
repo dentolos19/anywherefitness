@@ -3,17 +3,18 @@ import { Box, Button, IconButton, List, ListItem, ListItemButton, Tooltip, Typog
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { useApp } from "#/components/app-context";
-import { EmptyState, ListSkeleton, LoadError } from "#/components/data-states";
-import Page, { Section } from "#/components/page";
-import ConfirmDialog from "#/dialogs/confirm-dialog";
-import WorkoutDialog from "#/dialogs/workout-dialog";
-import { getProfile, updateProfile } from "#/lib/database";
+import { EmptyState, ListSkeleton, LoadError } from "#/components/ui/data-states";
+import DeleteDialog from "#/components/ui/delete-dialog";
+import Page, { Section } from "#/components/ui/page";
+import { useApp } from "#/hooks/use-app";
+import { useResource } from "#/hooks/use-resource";
+import { getProfile, updateProfile } from "#/lib/client";
 import { getExerciseUrl } from "#/lib/exercises";
 import { formatCount, formatTimeRange } from "#/lib/format";
-import { createHead } from "#/lib/head";
-import { useResource } from "#/lib/hooks";
 import { type Workout } from "#/lib/types";
+import { createHead } from "#/lib/utils";
+
+import WorkoutDialog from "./-components/workout-dialog";
 
 export const Route = createFileRoute("/track/gym")({ component: Gym, head: createHead("Gym Workouts") });
 
@@ -61,13 +62,11 @@ function Gym() {
         onSave={handleSave}
         onClose={() => setDialogOpen(false)}
       />
-      <ConfirmDialog
+      <DeleteDialog
         open={confirming}
         title={"Delete Workout?"}
         description={"The workout and its notes will be removed from your list. This cannot be undone."}
-        action={"Delete"}
-        destructive
-        onConfirm={handleDelete}
+        onDelete={handleDelete}
         onClose={() => setConfirming(false)}
       />
       {profile ? (

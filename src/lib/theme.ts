@@ -64,7 +64,6 @@ const theme = createTheme({
       },
     },
     MuiDialog: {
-      defaultProps: { scroll: "paper" },
       styleOverrides: {
         // The concept notice stays visible under every dialog. On phones, dialogs open at the bottom, within reach.
         container: ({ theme }) => ({

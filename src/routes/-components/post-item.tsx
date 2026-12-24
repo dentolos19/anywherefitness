@@ -2,10 +2,10 @@ import { FavoriteBorder, ModeCommentOutlined, Share } from "@mui/icons-material"
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import { useState } from "react";
 
-import { useApp } from "#/components/app-context";
 import ContentHeader from "#/components/content-header";
-import { Section } from "#/components/page";
-import { getFileUrl, type Post } from "#/lib/database";
+import { Section } from "#/components/ui/page";
+import { useApp } from "#/hooks/use-app";
+import { getFileUrl, type Post } from "#/lib/client";
 
 type PostItemProps = {
   post: Post;

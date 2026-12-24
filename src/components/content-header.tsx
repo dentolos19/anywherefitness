@@ -2,10 +2,10 @@ import { Delete, Edit, MoreVert } from "@mui/icons-material";
 import { Box, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Typography } from "@mui/material";
 import { useState } from "react";
 
-import { useApp } from "#/components/app-context";
-import UserAvatar from "#/components/user-avatar";
-import ConfirmDialog from "#/dialogs/confirm-dialog";
-import { type Post } from "#/lib/database";
+import DeleteDialog from "#/components/ui/delete-dialog";
+import UserAvatar from "#/components/ui/user-avatar";
+import { useApp } from "#/hooks/use-app";
+import { type Post } from "#/lib/client";
 import { formatDateTime } from "#/lib/format";
 
 type ContentHeaderProps = {
@@ -73,13 +73,11 @@ export default function ContentHeader(props: ContentHeaderProps) {
           </Menu>
         </>
       )}
-      <ConfirmDialog
+      <DeleteDialog
         open={confirming}
         title={`Delete ${props.kind}?`}
         description={"It will be removed for everyone. This cannot be undone."}
-        action={"Delete"}
-        destructive
-        onConfirm={handleConfirm}
+        onDelete={handleConfirm}
         onClose={() => setConfirming(false)}
       />
     </Box>

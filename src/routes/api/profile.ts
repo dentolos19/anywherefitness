@@ -1,19 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { and, eq } from "drizzle-orm";
 
-import { authError, requireUser } from "#/lib/database/auth";
+import { authError, requireUser } from "#/lib/auth.server";
+import { getDatabase } from "#/lib/database";
 import { profile } from "#/lib/database/schema";
-import { getDatabase } from "#/lib/database/server";
 import { methodNotAllowed, readJson } from "#/lib/http.server";
-import { type Goal, type Workout } from "#/lib/types";
-import { isGoals, isRecord, isWorkouts } from "#/lib/validation";
+import { isGoals, isRecord, isWorkouts } from "#/lib/validation.server";
 
 const format = (record: typeof profile.$inferSelect) => ({
-  goals: record.goals as Goal[],
+  goals: record.goals,
   id: record.id,
   settings: record.settings,
   user: record.userId,
-  workouts: record.workouts as Workout[],
+  workouts: record.workouts,
 });
 
 async function GET({ request }: { request: Request }) {

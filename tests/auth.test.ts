@@ -1,6 +1,6 @@
 import { beforeEach, expect, spyOn, test } from "bun:test";
 
-import { call, env, limiter, resetWorker, signUp } from "./worker";
+import { call, env, limiter, resetWorker, signUp } from "./helpers/worker";
 
 const account = { email: "casey@example.com", name: "Casey", password: "password", username: "casey" };
 

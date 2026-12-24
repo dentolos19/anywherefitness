@@ -1,27 +1,11 @@
 import { Alert, Snackbar } from "@mui/material";
-import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
-import { onSessionEnd, type User } from "#/lib/database";
+import { AppContext, type Severity } from "#/hooks/use-app";
+import { onSessionEnd, type User } from "#/lib/client";
 
-type Severity = "error" | "info" | "success";
-
-type AppContextProps = {
-  user: User | undefined;
-  setUser: (user: User | undefined) => void;
-  notify: (message: string, severity?: Severity) => void;
-};
-
-const AppContext = createContext<AppContextProps>({
-  user: undefined,
-  setUser: () => {},
-  notify: () => {},
-});
-
-export function useApp() {
-  return useContext(AppContext);
-}
-
-export default function AppContextProvider(props: { children: ReactNode }) {
+/** Holds the signed-in user and shows the app's notices. */
+export default function SessionProvider(props: { children: ReactNode }) {
   const [user, setUser] = useState<User | undefined>(undefined);
   const [notice, setNotice] = useState<{ message: string; severity: Severity }>({ message: "", severity: "info" });
   const [noticeOpen, setNoticeOpen] = useState(false);
@@ -39,13 +23,7 @@ export default function AppContextProvider(props: { children: ReactNode }) {
   }, []);
 
   return (
-    <AppContext.Provider
-      value={{
-        user,
-        setUser,
-        notify,
-      }}
-    >
+    <AppContext.Provider value={{ user, setUser, notify }}>
       {props.children}
       <Snackbar
         open={noticeOpen}

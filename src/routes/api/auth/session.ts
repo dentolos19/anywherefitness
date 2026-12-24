@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { deleteSession, getSessionUser } from "#/lib/database/auth";
+import { deleteSession, getSessionUser } from "#/lib/auth.server";
 import { errorResponse, methodNotAllowed } from "#/lib/http.server";
 
 async function GET({ request }: { request: Request }) {

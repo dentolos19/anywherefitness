@@ -4,14 +4,14 @@ import { unstable_useEnhancedEffect as useEnhancedEffect } from "@mui/material/u
 import { Link, useLocation } from "@tanstack/react-router";
 import { type CSSProperties, type ReactNode, useState } from "react";
 
-import { useApp } from "#/components/app-context";
 import AuthenticationView from "#/components/authentication-view";
 import Brand from "#/components/brand";
-import { LoadError } from "#/components/data-states";
 import Loading from "#/components/loading";
 import Pin from "#/components/pin";
-import { getUser } from "#/lib/database";
-import { BRAND_COLOR } from "#/theme";
+import { LoadError } from "#/components/ui/data-states";
+import { useApp } from "#/hooks/use-app";
+import { getUser } from "#/lib/client";
+import { BRAND_COLOR } from "#/lib/theme";
 
 const sections = [
   { icon: <Home />, label: "Home", paths: ["/"], url: "/" },
@@ -83,7 +83,7 @@ export default function AppShell(props: { children?: ReactNode }) {
               paddingBlock: 0.5,
             }}
           >
-            <Brand compact />
+            <Brand />
           </Box>
           {user && <Navigation pathname={pathname} />}
           <Box sx={{ display: "flex", marginLeft: "auto", marginRight: { xs: -1, sm: 0 } }}>

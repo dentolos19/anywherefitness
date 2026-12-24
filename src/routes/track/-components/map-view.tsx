@@ -1,7 +1,7 @@
 import { Box } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 
-import { LoadError } from "#/components/data-states";
+import { LoadError } from "#/components/ui/data-states";
 
 const center: [number, number] = [103.849472, 1.3791139];
 const style = "https://tiles.openfreemap.org/styles/liberty";

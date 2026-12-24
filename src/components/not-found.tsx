@@ -1,7 +1,7 @@
 import { Button, Typography } from "@mui/material";
 import { Link } from "@tanstack/react-router";
 
-import Page from "#/components/page";
+import Page from "#/components/ui/page";
 
 export default function NotFound() {
   return (

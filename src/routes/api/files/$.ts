@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { getAsset } from "#/lib/database/assets";
-import { authError, requireUser } from "#/lib/database/auth";
+import { getAsset } from "#/lib/assets.server";
+import { authError, requireUser } from "#/lib/auth.server";
 import { methodNotAllowed } from "#/lib/http.server";
 
 /**

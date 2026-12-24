@@ -1,7 +1,7 @@
 import { and, eq, gt, lte } from "drizzle-orm";
 
+import { getDatabase } from "#/lib/database";
 import { session, user } from "#/lib/database/schema";
-import { getDatabase } from "#/lib/database/server";
 import { errorResponse, HttpError } from "#/lib/http.server";
 
 const COOKIE_NAME = "anywherefitness_session";

@@ -2,11 +2,11 @@ import { FormatListBulleted } from "@mui/icons-material";
 import { Box, Button, Stack, TextField } from "@mui/material";
 import { useState } from "react";
 
-import NumberField from "#/components/number-field";
+import FormDialog from "#/components/ui/form-dialog";
 import { TEXT_LIMITS } from "#/lib/limits";
 import { type Workout } from "#/lib/types";
 
-import FormDialog from "./form-dialog";
+import NumberField from "./number-field";
 import WorkoutSelectorDialog from "./workout-selector-dialog";
 
 type WorkoutDialogProps = {

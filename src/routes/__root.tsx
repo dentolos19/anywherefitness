@@ -4,7 +4,7 @@ import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 
 import AppProvider from "#/components/app-provider";
 import ConceptNotice from "#/components/concept-notice";
-import { BRAND_COLOR, COLOR_SCHEME_ATTRIBUTE } from "#/theme";
+import { BRAND_COLOR, COLOR_SCHEME_ATTRIBUTE } from "#/lib/theme";
 
 import appCss from "../styles.css?url";
 

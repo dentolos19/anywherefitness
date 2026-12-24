@@ -78,7 +78,7 @@ type Options = {
 
 /** Calls a server route's handler, such as `call("POST", "auth/login", { json })`. */
 export async function call(method: string, path: string, options: Options = {}, params: Record<string, string> = {}) {
-  const { Route } = await import(`../src/routes/api/${path}`);
+  const { Route } = await import(`../../src/routes/api/${path}`);
   const headers = new Headers(options.headers);
   if (options.cookie) headers.set("Cookie", options.cookie);
   if (options.json !== undefined) headers.set("Content-Type", "application/json");

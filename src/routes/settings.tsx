@@ -4,13 +4,13 @@ import { useColorScheme } from "@mui/material/styles";
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 
-import { useApp } from "#/components/app-context";
-import ImagePicker from "#/components/image-picker";
-import Page, { Section } from "#/components/page";
-import UserAvatar from "#/components/user-avatar";
-import { logoutUser, updateUser } from "#/lib/database";
-import { createHead } from "#/lib/head";
+import ImagePicker from "#/components/ui/image-picker";
+import Page, { Section } from "#/components/ui/page";
+import UserAvatar from "#/components/ui/user-avatar";
+import { useApp } from "#/hooks/use-app";
+import { logoutUser, updateUser } from "#/lib/client";
 import { TEXT_LIMITS } from "#/lib/limits";
+import { createHead } from "#/lib/utils";
 
 export const Route = createFileRoute("/settings")({ component: Settings, head: createHead("Settings") });
 

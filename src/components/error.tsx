@@ -1,7 +1,7 @@
 import { Button, Stack, Typography } from "@mui/material";
 import { type ErrorComponentProps, Link, useRouter } from "@tanstack/react-router";
 
-import Page from "#/components/page";
+import Page from "#/components/ui/page";
 
 export default function ErrorOccurred(props: ErrorComponentProps) {
   const router = useRouter();

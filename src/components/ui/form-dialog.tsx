@@ -2,7 +2,7 @@ import { DeleteOutlined } from "@mui/icons-material";
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from "@mui/material";
 import { type FormEvent, type ReactNode, useId } from "react";
 
-import { useAction } from "#/lib/hooks";
+import { useAction } from "#/hooks/use-action";
 
 type FormDialogProps = {
   open: boolean;

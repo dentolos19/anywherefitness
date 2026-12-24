@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
 
-import { createAsset, deleteAsset, MAX_FORM_SIZE } from "#/lib/database/assets";
-import { authError, requireUser } from "#/lib/database/auth";
+import { createAsset, deleteAsset, MAX_FORM_SIZE } from "#/lib/assets.server";
+import { authError, requireUser } from "#/lib/auth.server";
+import { getDatabase } from "#/lib/database";
 import { user } from "#/lib/database/schema";
-import { getDatabase } from "#/lib/database/server";
 import { logError, methodNotAllowed, readForm } from "#/lib/http.server";
 import { isWithinLimits } from "#/lib/limits";
-import { limitRequest } from "#/lib/rate-limit";
+import { limitRequest } from "#/lib/rate-limit.server";
 
 async function PATCH({ request }: { request: Request }) {
   let avatarId = "";

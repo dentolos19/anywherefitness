@@ -2,11 +2,12 @@ import { FitnessCenter, MonitorHeart, MusicNote } from "@mui/icons-material";
 import { Box, Button, ToggleButton, Typography } from "@mui/material";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import ActivityIcon from "#/components/activity-icon";
-import { useApp } from "#/components/app-context";
-import MapView from "#/components/map-view";
-import activities from "#/data/activities.json";
-import { createHead } from "#/lib/head";
+import { useApp } from "#/hooks/use-app";
+import activities from "#/lib/data/activities.json";
+import { createHead } from "#/lib/utils";
+
+import ActivityIcon from "./-components/activity-icon";
+import MapView from "./-components/map-view";
 
 type TrackSearch = { activity?: string };
 

@@ -4,16 +4,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 
-import { useApp } from "#/components/app-context";
-import { EmptyState, ListSkeleton, LoadError } from "#/components/data-states";
-import Page, { Section } from "#/components/page";
-import ConfirmDialog from "#/dialogs/confirm-dialog";
-import GoalDialog from "#/dialogs/goal-dialog";
-import { getProfile, updateProfile } from "#/lib/database";
+import { EmptyState, ListSkeleton, LoadError } from "#/components/ui/data-states";
+import DeleteDialog from "#/components/ui/delete-dialog";
+import Page, { Section } from "#/components/ui/page";
+import { useApp } from "#/hooks/use-app";
+import { useResource } from "#/hooks/use-resource";
+import { getProfile, updateProfile } from "#/lib/client";
 import { formatDate, isPast, toDateValue } from "#/lib/format";
-import { createHead } from "#/lib/head";
-import { useResource } from "#/lib/hooks";
 import { type Goal } from "#/lib/types";
+import { createHead } from "#/lib/utils";
+
+import GoalDialog from "./-components/goal-dialog";
 
 export const Route = createFileRoute("/profile/goals")({ component: Goals, head: createHead("Goals") });
 
@@ -87,13 +88,11 @@ function Goals() {
         onSave={handleSave}
         onClose={() => setDialogOpen(false)}
       />
-      <ConfirmDialog
+      <DeleteDialog
         open={confirming}
         title={"Delete Goal?"}
         description={"The goal and its notes will be removed from your list. This cannot be undone."}
-        action={"Delete"}
-        destructive
-        onConfirm={handleDelete}
+        onDelete={handleDelete}
         onClose={() => setConfirming(false)}
       />
       {profile ? (

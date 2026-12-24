@@ -2,18 +2,18 @@ import { CssBaseline } from "@mui/material";
 import { StyledEngineProvider, ThemeProvider } from "@mui/material/styles";
 import type { ReactNode } from "react";
 
-import AppContextProvider from "#/components/app-context";
 import AppShell from "#/components/app-shell";
-import theme from "#/theme";
+import SessionProvider from "#/components/session-provider";
+import theme from "#/lib/theme";
 
 export default function AppProvider(props: { children: ReactNode }) {
   return (
     <StyledEngineProvider enableCssLayer>
       <ThemeProvider theme={theme}>
         <CssBaseline enableColorScheme />
-        <AppContextProvider>
+        <SessionProvider>
           <AppShell>{props.children}</AppShell>
-        </AppContextProvider>
+        </SessionProvider>
       </ThemeProvider>
     </StyledEngineProvider>
   );

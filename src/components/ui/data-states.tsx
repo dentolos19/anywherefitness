@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Skeleton, Stack, Typography } from "@mui/material";
 import { type ReactNode } from "react";
 
-import { type PageAction } from "#/components/page";
+import { type PageAction } from "#/components/ui/page";
 
 export function ListSkeleton(props: { height: number; label: string }) {
   return (

@@ -2,14 +2,15 @@ import { Add, Forum } from "@mui/icons-material";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { useApp } from "#/components/app-context";
-import { EmptyState, ListSkeleton, LoadError } from "#/components/data-states";
-import OlderButton from "#/components/older-button";
-import Page from "#/components/page";
-import PostItem from "#/components/post-item";
-import PostDialog from "#/dialogs/post-dialog";
-import { createPost, deletePost, getPosts } from "#/lib/database";
-import { useFeed } from "#/lib/hooks";
+import { EmptyState, ListSkeleton, LoadError } from "#/components/ui/data-states";
+import OlderButton from "#/components/ui/older-button";
+import Page from "#/components/ui/page";
+import { useApp } from "#/hooks/use-app";
+import { useFeed } from "#/hooks/use-feed";
+import { createPost, deletePost, getPosts } from "#/lib/client";
+
+import PostDialog from "./-components/post-dialog";
+import PostItem from "./-components/post-item";
 
 export const Route = createFileRoute("/")({ component: Home });
 

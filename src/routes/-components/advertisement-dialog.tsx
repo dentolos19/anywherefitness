@@ -1,17 +1,16 @@
 import { TextField } from "@mui/material";
 import { useState } from "react";
 
+import FormDialog from "#/components/ui/form-dialog";
 import { TEXT_LIMITS } from "#/lib/limits";
 
-import FormDialog from "./form-dialog";
-
-type PostAdvertisementDialogProps = {
+type AdvertisementDialogProps = {
   open: boolean;
   onPost: (value: { title: string; description: string }) => Promise<unknown>;
   onClose: () => void;
 };
 
-export default function PostAdvertisementDialog(props: PostAdvertisementDialogProps) {
+export default function AdvertisementDialog(props: AdvertisementDialogProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 

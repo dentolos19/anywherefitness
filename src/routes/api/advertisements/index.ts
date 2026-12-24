@@ -1,55 +1,35 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
 
-import { authError, requireUser } from "#/lib/database/auth";
+import { authError, requireUser } from "#/lib/auth.server";
+import { getDatabase } from "#/lib/database";
+import { authorFields, withAuthor } from "#/lib/database/authors";
 import { createPage, getPageQuery } from "#/lib/database/pages";
 import { advertisement, user } from "#/lib/database/schema";
-import { getDatabase } from "#/lib/database/server";
 import { methodNotAllowed, readJson } from "#/lib/http.server";
 import { isWithinLimits } from "#/lib/limits";
-import { limitRequest } from "#/lib/rate-limit";
+import { limitRequest } from "#/lib/rate-limit.server";
+
+const fields = {
+  author: advertisement.authorId,
+  created: advertisement.createdAt,
+  description: advertisement.description,
+  id: advertisement.id,
+  title: advertisement.title,
+};
 
 async function GET({ request }: { request: Request }) {
   try {
     await requireUser(request);
     const page = getPageQuery(request, { created: advertisement.createdAt, id: advertisement.id });
     const records = await getDatabase()
-      .select({
-        author: advertisement.authorId,
-        authorAvatar: user.avatar,
-        authorId: user.id,
-        authorName: user.name,
-        authorUsername: user.username,
-        created: advertisement.createdAt,
-        description: advertisement.description,
-        id: advertisement.id,
-        title: advertisement.title,
-      })
+      .select({ person: authorFields, record: fields })
       .from(advertisement)
       .innerJoin(user, eq(advertisement.authorId, user.id))
       .where(page.where)
       .orderBy(...page.orderBy)
       .limit(page.limit);
-
-    return Response.json(
-      createPage(
-        records.map((record) => ({
-          author: record.author,
-          created: record.created,
-          description: record.description,
-          expand: {
-            author: {
-              avatar: record.authorAvatar,
-              id: record.authorId,
-              name: record.authorName,
-              username: record.authorUsername,
-            },
-          },
-          id: record.id,
-          title: record.title,
-        })),
-      ),
-    );
+    return Response.json(createPage(records.map(({ person, record }) => withAuthor(record, person))));
   } catch (error) {
     return authError(error);
   }
@@ -74,25 +54,8 @@ async function POST({ request }: { request: Request }) {
     const [record] = await getDatabase()
       .insert(advertisement)
       .values({ authorId: currentUser.id, description, title })
-      .returning();
-    return Response.json(
-      {
-        author: record.authorId,
-        created: record.createdAt,
-        description: record.description,
-        expand: {
-          author: {
-            avatar: currentUser.avatar,
-            id: currentUser.id,
-            name: currentUser.name,
-            username: currentUser.username,
-          },
-        },
-        id: record.id,
-        title: record.title,
-      },
-      { status: 201 },
-    );
+      .returning(fields);
+    return Response.json(withAuthor(record, currentUser), { status: 201 });
   } catch (error) {
     return authError(error);
   }

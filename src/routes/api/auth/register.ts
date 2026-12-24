@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { createSession, hashPassword } from "#/lib/database/auth";
+import { createSession, hashPassword } from "#/lib/auth.server";
+import { getDatabase } from "#/lib/database";
 import { profile, user } from "#/lib/database/schema";
-import { getDatabase } from "#/lib/database/server";
 import { errorResponse, methodNotAllowed, readJson } from "#/lib/http.server";
 import { isWithinLimits } from "#/lib/limits";
-import { limitSignIn } from "#/lib/rate-limit";
+import { limitSignIn } from "#/lib/rate-limit.server";
 
 async function POST({ request }: { request: Request }) {
   try {

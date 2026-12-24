@@ -3,13 +3,13 @@ import { Box, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Tab, T
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 
-import { useApp } from "#/components/app-context";
-import Page, { Section } from "#/components/page";
-import UserAvatar from "#/components/user-avatar";
-import { getProfile, type Profile as ProfileRecord } from "#/lib/database";
+import Page, { Section } from "#/components/ui/page";
+import UserAvatar from "#/components/ui/user-avatar";
+import { useApp } from "#/hooks/use-app";
+import { useResource } from "#/hooks/use-resource";
+import { getProfile, type Profile as ProfileRecord } from "#/lib/client";
 import { formatGoals } from "#/lib/format";
-import { createHead } from "#/lib/head";
-import { useResource } from "#/lib/hooks";
+import { createHead } from "#/lib/utils";
 
 type ProfileLink = {
   icon: ReactNode;
@@ -19,11 +19,11 @@ type ProfileLink = {
   url: "/about" | "/profile/achievements" | "/profile/goals" | "/settings" | "/track/gym";
 };
 
-const getWorkoutSummary = ({ workouts = [] }: ProfileRecord) =>
+const getWorkoutSummary = ({ workouts }: ProfileRecord) =>
   workouts.length === 0 ? "None yet" : `${workouts.length} ${workouts.length === 1 ? "exercise" : "exercises"}`;
 
 const links: ProfileLink[] = [
-  { icon: <Flag />, label: "Goals", getSummary: ({ goals = [] }) => formatGoals(goals), url: "/profile/goals" },
+  { icon: <Flag />, label: "Goals", getSummary: ({ goals }) => formatGoals(goals), url: "/profile/goals" },
   { icon: <FitnessCenter />, label: "Gym Workouts", getSummary: getWorkoutSummary, url: "/track/gym" },
   { icon: <EmojiEvents />, label: "Achievements", url: "/profile/achievements" },
   { icon: <Settings />, label: "Settings", url: "/settings" },

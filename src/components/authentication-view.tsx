@@ -2,11 +2,11 @@ import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { Alert, Box, Button, IconButton, InputAdornment, Stack, TextField, Typography } from "@mui/material";
 import { type ComponentProps, type FormEvent, useState } from "react";
 
-import { useApp } from "#/components/app-context";
-import { loginUser, registerUser } from "#/lib/database";
-import { useAction } from "#/lib/hooks";
+import { useAction } from "#/hooks/use-action";
+import { useApp } from "#/hooks/use-app";
+import { loginUser, registerUser } from "#/lib/client";
 import { TEXT_LIMITS } from "#/lib/limits";
-import { BRAND_COLOR } from "#/theme";
+import { BRAND_COLOR } from "#/lib/theme";
 
 export default function AuthenticationView() {
   const { setUser } = useApp();

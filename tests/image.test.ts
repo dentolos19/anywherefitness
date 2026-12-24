@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { cleanImage } from "#/lib/image";
+import { cleanImage } from "#/lib/image.server";
 
 // Each photo is four by two pixels, and holds a location, a comment, or both, from a camera named PhoneMaker.
 const read = async (name: string) => new Uint8Array(await Bun.file(`tests/fixtures/${name}`).arrayBuffer());

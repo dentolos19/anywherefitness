@@ -2,10 +2,9 @@ import { AddPhotoAlternate, Close } from "@mui/icons-material";
 import { Alert, Box, Button, IconButton, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
 
-import ImagePicker from "#/components/image-picker";
+import FormDialog from "#/components/ui/form-dialog";
+import ImagePicker from "#/components/ui/image-picker";
 import { TEXT_LIMITS } from "#/lib/limits";
-
-import FormDialog from "./form-dialog";
 
 type PostDialogProps = {
   open: boolean;

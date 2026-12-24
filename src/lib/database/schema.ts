@@ -1,5 +1,7 @@
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
+import type { Goal, Workout } from "#/lib/types";
+
 const timestamps = () => ({
   createdAt: text("created_at")
     .$default(() => new Date().toISOString())
@@ -74,7 +76,7 @@ export const advertisement = sqliteTable("advertisements", {
 
 export const profile = sqliteTable("profiles", {
   ...timestamps(),
-  goals: text("goals", { mode: "json" }).$type<unknown[]>().default([]).notNull(),
+  goals: text("goals", { mode: "json" }).$type<Goal[]>().default([]).notNull(),
   id: text("id")
     .primaryKey()
     .$default(() => crypto.randomUUID()),
@@ -83,5 +85,5 @@ export const profile = sqliteTable("profiles", {
     .unique()
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-  workouts: text("workouts", { mode: "json" }).$type<unknown[]>().default([]).notNull(),
+  workouts: text("workouts", { mode: "json" }).$type<Workout[]>().default([]).notNull(),
 });

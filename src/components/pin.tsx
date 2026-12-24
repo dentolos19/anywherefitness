@@ -1,6 +1,6 @@
 import { Box } from "@mui/material";
 
-import { PIN_COLOR } from "#/theme";
+import { PIN_COLOR } from "#/lib/theme";
 
 /** The map pin from the logo, dropped above the section the visitor is in. */
 export default function Pin() {

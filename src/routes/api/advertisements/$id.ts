@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { and, eq } from "drizzle-orm";
 
-import { authError, requireUser } from "#/lib/database/auth";
+import { authError, requireUser } from "#/lib/auth.server";
+import { getDatabase } from "#/lib/database";
 import { advertisement } from "#/lib/database/schema";
-import { getDatabase } from "#/lib/database/server";
 import { methodNotAllowed } from "#/lib/http.server";
 
 async function DELETE({ params, request }: { params: { id: string }; request: Request }) {

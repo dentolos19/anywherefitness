@@ -1,4 +1,4 @@
-import { isRecord } from "#/lib/validation";
+import { isRecord } from "#/lib/validation.server";
 
 const SECURITY_HEADERS = {
   "Content-Security-Policy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",

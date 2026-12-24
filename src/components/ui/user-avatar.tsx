@@ -1,7 +1,7 @@
 import { Avatar } from "@mui/material";
 
-import { getFileUrl, type User } from "#/lib/database";
-import { BRAND_COLOR } from "#/theme";
+import { getFileUrl, type User } from "#/lib/client";
+import { BRAND_COLOR } from "#/lib/theme";
 
 type UserAvatarProps = {
   size: number;

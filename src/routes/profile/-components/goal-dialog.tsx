@@ -1,10 +1,9 @@
 import { TextField } from "@mui/material";
 import { useState } from "react";
 
+import FormDialog from "#/components/ui/form-dialog";
 import { TEXT_LIMITS } from "#/lib/limits";
 import { type Goal } from "#/lib/types";
-
-import FormDialog from "./form-dialog";
 
 type GoalDialogProps = {
   open: boolean;
