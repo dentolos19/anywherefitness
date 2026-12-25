@@ -49,6 +49,7 @@ The `anywherefitness` Worker that the `cf` CLI deployed is never adopted. Adopti
 - Once `__alchemy_migrations` holds the history, the migrations can move to Drizzle v1's folder layout with `drizzle-kit up`: Alchemy carries an applied row over to a renamed file whose contents are unchanged.
 - The stack's adopt policy would take over any live Worker that shares the App's name, so the App keeps a name no other Worker uses.
 - Rolling back means redeploying `94f060b` with the `cf` CLI, which recreates the `anywherefitness` Worker against the same database and bucket, and moving the domain back. That commit still reads the Mapbox token, so it would also need one.
+- On December 25, 2026, the production Worker was renamed in place from `anywherefitness-app` to `anywherefitness`, because the app's main resources share its plain name. Cloudflare kept the Worker's ID, domains, and data. Mentions of `anywherefitness-app` in earlier text use the old name.
 
 ### References
 

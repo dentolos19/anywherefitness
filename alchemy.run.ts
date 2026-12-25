@@ -12,10 +12,9 @@ const productionStage = "production";
 const domain = "anywherefitness.dennise.me";
 
 /**
- * Derives every resource name from `workerName`: the app Worker is `anywherefitness-app`, and the database and bucket
- * `anywherefitness`. Production keeps the data resources deployed before Alchemy, so adopting them keeps their data,
- * and every other stage appends its own name, so `anywherefitness-app` becomes `anywherefitness-app-staging`. Names
- * only allow lowercase letters, digits, and hyphens, so `dev_dennise` becomes `dev-dennise`.
+ * Derives every resource name from `workerName`: the app Worker, database, and bucket are `anywherefitness`. Every
+ * other stage appends its own name, so `anywherefitness` becomes `anywherefitness-staging`. Names only allow lowercase
+ * letters, digits, and hyphens, so `dev_dennise` becomes `dev-dennise`.
  */
 const names = Effect.gen(function* () {
   const { stage } = yield* Stack;
@@ -55,7 +54,7 @@ export const App = Cloudflare.Website.Vite(
     return {
       // A new Worker that replaces the `anywherefitness` Worker deployed before Alchemy. Keep this name unused by any
       // other live Worker, since Alchemy would conflict with it. See decision 0003.
-      name: name("app"),
+      name: name(),
       main: "./src/server.ts",
       compatibility: { date: "2026-10-01", flags: ["nodejs_compat"] },
       // Production is served only on its custom domain; other stages use their workers.dev URL.
