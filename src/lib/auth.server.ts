@@ -4,7 +4,7 @@ import { getDatabase } from "#/lib/database";
 import { session, user } from "#/lib/database/schema";
 import { errorResponse, HttpError } from "#/lib/http.server";
 
-const COOKIE_NAME = "anywherefitness_session";
+const COOKIE_NAME = "anywherefitness.session";
 const ITERATIONS = 100_000;
 const SESSION_AGE = 60 * 60 * 24 * 30;
 

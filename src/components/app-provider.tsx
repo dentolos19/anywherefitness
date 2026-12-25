@@ -4,12 +4,12 @@ import type { ReactNode } from "react";
 
 import AppShell from "#/components/app-shell";
 import SessionProvider from "#/components/session-provider";
-import theme from "#/lib/theme";
+import theme, { THEME_STORAGE } from "#/lib/theme";
 
 export default function AppProvider(props: { children: ReactNode }) {
   return (
     <StyledEngineProvider enableCssLayer>
-      <ThemeProvider theme={theme}>
+      <ThemeProvider theme={theme} {...THEME_STORAGE}>
         <CssBaseline enableColorScheme />
         <SessionProvider>
           <AppShell>{props.children}</AppShell>

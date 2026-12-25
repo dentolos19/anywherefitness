@@ -11,6 +11,12 @@ export const BACKGROUND_COLORS = { dark: "#121416", light: "#F1F3F5" };
 /** Holds the color scheme on the root element: `light` or `dark`. */
 export const COLOR_SCHEME_ATTRIBUTE = "data-color-scheme";
 
+/** Where the browser keeps the visitor's choice. The script that runs before React needs the same names. */
+export const THEME_STORAGE = {
+  colorSchemeStorageKey: "anywherefitness.colorScheme",
+  modeStorageKey: "anywherefitness.theme",
+};
+
 const fontFamily = '"Roboto Variable", Arial, sans-serif';
 const heading = { fontStretch: "75%", fontWeight: 800, letterSpacing: "-0.005em", lineHeight: 1.1 };
 

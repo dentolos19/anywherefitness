@@ -41,7 +41,7 @@ test("an account can register once, sign in, and sign out", async () => {
   expect(response.status).toBe(200);
   const setCookie = response.headers.get("Set-Cookie") ?? "";
   expect(setCookie).toMatch(
-    /^anywherefitness_session=[\w-]{43}; HttpOnly; Max-Age=2592000; Path=\/; SameSite=Lax; Secure$/,
+    /^anywherefitness\.session=[\w-]{43}; HttpOnly; Max-Age=2592000; Path=\/; SameSite=Lax; Secure$/,
   );
   const cookie = setCookie.split(";")[0];
   expect((await call("GET", "auth/session", { cookie })).status).toBe(200);

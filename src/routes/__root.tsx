@@ -5,7 +5,7 @@ import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import AppProvider from "#/components/app-provider";
 import ConceptNotice from "#/components/concept-notice";
 import { siteLinks, siteMeta } from "#/lib/seo";
-import { BACKGROUND_COLORS, COLOR_SCHEME_ATTRIBUTE } from "#/lib/theme";
+import { BACKGROUND_COLORS, COLOR_SCHEME_ATTRIBUTE, THEME_STORAGE } from "#/lib/theme";
 
 import appCss from "../styles.css?url";
 
@@ -34,7 +34,7 @@ export const Route = createRootRoute({
         <HeadContent />
       </head>
       <body>
-        <InitColorSchemeScript attribute={COLOR_SCHEME_ATTRIBUTE} />
+        <InitColorSchemeScript attribute={COLOR_SCHEME_ATTRIBUTE} {...THEME_STORAGE} />
         <AppProvider>{children}</AppProvider>
         <ConceptNotice />
         <Scripts />
