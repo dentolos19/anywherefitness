@@ -1,59 +1,45 @@
-<img alt="Anywhere Fitness" src="banner.png">
+<img alt="Anywhere Fitness" src="docs/banner.png">
+
+[![Website: anywherefitness.dennise.me](https://img.shields.io/badge/Website-anywherefitness.dennise.me-e5322d?style=flat-square)](https://anywherefitness.dennise.me)
 
 ---
 
-Anywhere Fitness is a health and fitness community app for people who want to share their fitness journey, plan gym workouts, and set personal goals. It was built for the Code Overflow 2023 hackathon, where it placed third.
+Anywhere Fitness is a fitness community where people share their progress, plan workouts, and set goals. It was built for the Code Overflow 2023 hackathon, where it placed third.
+
+> [!NOTE]
+> This is a concept project and is not for use in real situations.
+
+<img alt="The Anywhere Fitness activity map" src="docs/demo.png">
 
 ## Features
 
-- **Community Feed**: Share posts with a message and an optional photo. The location saved in the photo is removed.
-- **Advertisements**: Publish fitness listings with a title and description.
+- **Community Feed**: Share posts with an optional photo.
 - **Activity Map**: Pick an activity beside a street map.
-- **Gym Workouts**: Build a workout list from exercises grouped by muscle group, with linked videos.
-- **Goals**: Set personal fitness goals, and keep the ones you completed.
-- **Accounts**: Register, sign in, and change your name and avatar.
+- **Gym Workouts**: Build a workout from exercises with linked videos.
+- **Goals**: Set personal goals and keep the ones you complete.
+- **Advertisements**: Publish fitness listings.
 
-## Tech Stack
+## Development
 
-- [TanStack Start](https://tanstack.com/start) for routing, server rendering, and API routes.
-- [React](https://react.dev) and [MUI](https://mui.com/material-ui) for the user interface.
-- [MapLibre GL JS](https://maplibre.org) and [OpenFreeMap](https://openfreemap.org) for the activity map.
-- [Drizzle ORM](https://orm.drizzle.team) for the database schema, queries, and migrations.
-- [Cloudflare Workers](https://developers.cloudflare.com/workers) for hosting, with D1 for data and R2 for uploads.
-- [Alchemy](https://alchemy.run) for declaring and deploying the Cloudflare resources.
-- [Bun](https://bun.sh) for dependencies, linting, formatting, type checking, and tests.
-
-## Getting Started
-
-### Prerequisites
+You need:
 
 - [Bun](https://bun.sh) 1.5 or newer
 - [Node.js](https://nodejs.org) 22.23 or newer
 - [Just](https://just.systems)
 
-### Setup
+```sh
+just setup
+just start
+```
 
-1. Run `just setup` to install packages.
-
-   ```sh
-   just setup
-   ```
-
-2. Run `just start` and open http://localhost:3000. The app runs against a local D1 database and R2 bucket.
-
-   ```sh
-   just start
-   ```
+Then open http://localhost:3000. Everything runs on your machine, without secrets.
 
 ## Documentation
 
-- [Agent Instructions](AGENTS.md)
-- [Product Specifications](PRODUCT.md)
-- [Design System](DESIGN.md)
-- [Documentation Guidelines](docs/README.md)
 - [Local Development](docs/guides/development.md)
 - [Deployment](docs/guides/deployment.md)
 - [Security Checks](docs/guides/security-checks.md)
+- [Agent Instructions](AGENTS.md)
 
 ## License
 
