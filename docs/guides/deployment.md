@@ -12,7 +12,7 @@ Production's database, bucket, and Worker are protected: a plan that would repla
 
 ## Credentials
 
-- Set `ALCHEMY_PASSWORD`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_API_TOKEN` in the shell, in `.env` for production, or in `.env.<name>` for another stage. The token needs access to Workers Scripts, Workers KV, D1, R2, and the zone's Workers routes and custom domains.
+- Set `ALCHEMY_PASSWORD`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_API_TOKEN` in the shell. The token needs access to Workers Scripts, Workers KV, D1, R2, and the zone's Workers routes and custom domains.
 - `ALCHEMY_PASSWORD` encrypts the secrets in the deployment state. Losing it loses them. The state is in the `denizen-state` Worker, which every project shares; see [0007](../decisions/0007-shared-state-store.md).
 - The app has no secrets. Before adding one, follow the consequences in [0003](../decisions/0003-alchemy.md#consequences).
 
